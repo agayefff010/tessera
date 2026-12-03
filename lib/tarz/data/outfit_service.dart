@@ -6,11 +6,127 @@ import '../data/product_mapper.dart';
 import '../models/tarz_outfit.dart';
 import '../models/tarz_product_preview.dart';
 
-/// `POST /outfits` + `GET /outfits/me`.
+class GenerateAiImageResult {
+  const GenerateAiImageResult({
+    required this.outfit,
+    this.remaining,
+    this.limitCount,
+  });
+
+  final TarzSavedOutfit outfit;
+  final int? remaining;
+  final int? limitCount;
+}
+
+/// Outfits API — `GET /outfits/me`, `POST /outfits`, `GET /outfits/ai-usage`, `POST /outfits/:id/generate-ai-image`.
 class OutfitService {
   OutfitService({ApiClient? client}) : _client = client ?? ApiClient();
 
   final ApiClient _client;
+
+  static bool _isMongoId(String? value) {
+    if (value == null) return false;
+    return RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(value.trim());
+  }
+
+  /// `GET /outfits/ai-usage` — istifadəçinin qalan AI hüququ və limitləri.
+  Future<TarzAiUsage?> fetchAiUsage() async {
+    final token = await AuthStorage.instance.getToken();
+    if (token == null || token.isEmpty) return null;
+
+    final body = await _client.get('/outfits/ai-usage', bearerToken: token);
+    final raw = body['data'] is Map<String, dynamic>
+        ? body['data'] as Map<String, dynamic>
+        : (body is Map<String, dynamic> ? body : null);
+    if (raw == null) {
+      throw const ApiException('Serverdən etibarsız AI istifadə məlumatı alındı');
+    }
+    return TarzAiUsage.fromJson(raw);
+  }
+
+  /// `POST /outfits/:outfitId/generate-ai-image` — AI obraz yarat.
+  Future<GenerateAiImageResult> generateAiImage(TarzSavedOutfit outfit) async {
+    final token = await AuthStorage.instance.getToken();
+    if (token == null || token.isEmpty) {
+      throw const ApiException('AI obraz yaratmaq üçün daxil olun', statusCode: 401);
+    }
+
+    final outfitId = outfit.id.trim();
+    if (!_isMongoId(outfitId)) {
+      throw const ApiException('Etibarsız kombin ID-si');
+    }
+
+    // Client-side validation: ən azı 3 şəkilli məhsul
+    if (outfit.validProductsWithImagesCount < 3) {
+      throw const ApiException(
+        'Kombin üçün ən azı 3 şəkilli məhsul tələb olunur.',
+        statusCode: 400,
+      );
+    }
+
+    final ApiPostResult result;
+    try {
+      result = await _client.post(
+        '/outfits/$outfitId/generate-ai-image',
+        body: const {},
+        bearerToken: token,
+        timeout: const Duration(seconds: 60),
+      );
+    } on ApiException catch (e) {
+      if (e.statusCode == 400) {
+        throw ApiException(
+          'Kombin üçün ən azı 3 şəkilli məhsul tələb olunur.',
+          statusCode: 400,
+          data: e.data,
+        );
+      }
+      if (e.statusCode == 403) {
+        throw ApiException(
+          'AI Obraz Generator hazırda aktiv deyil.',
+          statusCode: 403,
+          data: e.data,
+        );
+      }
+      if (e.statusCode == 429) {
+        final message = (e.message.isNotEmpty && !e.message.contains('429'))
+            ? e.message
+            : 'AI generasiya limitiniz bitib.';
+        throw ApiException(message, statusCode: 429, data: e.data);
+      }
+      rethrow;
+    }
+
+    final data = result.data['outfit'] ??
+        (result.data['data'] is Map ? (result.data['data']['outfit'] ?? result.data['data']) : null) ??
+        result.data;
+
+    if (data is! Map<String, dynamic>) {
+      throw const ApiException('Serverdən etibarsız AI obraz cavabı alındı');
+    }
+
+    // Merge returned fields into existing outfit (do NOT overwrite existing items/products)
+    final updatedOutfit = outfit.copyWith(
+      id: data['_id']?.toString() ?? outfit.id,
+      aiImageUrl: data['aiImageUrl']?.toString() ?? outfit.aiImageUrl,
+      aiImageStatus: data['aiImageStatus']?.toString() ?? 'completed',
+      aiGeneratedAt: DateTime.tryParse(data['aiGeneratedAt']?.toString() ?? '') ??
+          outfit.aiGeneratedAt ??
+          DateTime.now(),
+      aiProvider: data['aiProvider']?.toString() ?? outfit.aiProvider,
+      aiModel: data['aiModel']?.toString() ?? outfit.aiModel,
+    );
+
+    final remaining = (result.data['remaining'] as num?)?.toInt() ??
+        (result.data['data'] is Map ? (result.data['data']['remaining'] as num?)?.toInt() : null);
+    final limitCount = (result.data['limitCount'] as num?)?.toInt() ??
+        (result.data['data'] is Map ? (result.data['data']['limitCount'] as num?)?.toInt() : null);
+
+    return GenerateAiImageResult(
+      outfit: updatedOutfit,
+      remaining: remaining,
+      limitCount: limitCount,
+    );
+  }
 
   Future<List<TarzSavedOutfit>> fetchMyOutfits() async {
     final token = await AuthStorage.instance.getToken();
@@ -67,6 +183,7 @@ class OutfitService {
         createdAt: parsed?.createdAt ?? DateTime.now(),
         aiImageUrl: parsed?.aiImageUrl,
         aiImageStatus: parsed?.aiImageStatus,
+        aiGeneratedAt: parsed?.aiGeneratedAt,
         aiModel: parsed?.aiModel,
         aiProvider: parsed?.aiProvider,
       );
@@ -87,39 +204,6 @@ class OutfitService {
     }
 
     await _client.delete('/outfits/$outfitId', bearerToken: token);
-  }
-
-  Future<TarzSavedOutfit> generateAiImage(TarzSavedOutfit outfit) async {
-    final token = await AuthStorage.instance.getToken();
-    if (token == null || token.isEmpty) {
-      throw const ApiException('AI obraz yaratmaq üçün daxil olun');
-    }
-
-    final result = await _client.post(
-      '/outfits/${outfit.id}/generate-ai-image',
-      body: const {},
-      bearerToken: token,
-    );
-
-    final data = result.data['outfit'] ?? result.data['data'] ?? result.data;
-    if (data is Map<String, dynamic>) {
-      final parsed = OutfitMapper.savedFromJson(data);
-      if (parsed != null) {
-        final hydrated = await _hydrateOutfit(parsed);
-        // Backend məhsulları natamam qaytarsa, mövcud kart məhsullarını saxla.
-        return hydrated.copyWith(
-          items: hydrated.items.isNotEmpty ? hydrated.items : outfit.items,
-        );
-      }
-      return outfit.copyWith(
-        aiImageUrl: data['aiImageUrl']?.toString(),
-        aiImageStatus: data['aiImageStatus']?.toString(),
-        aiModel: data['aiModel']?.toString(),
-        aiProvider: data['aiProvider']?.toString(),
-      );
-    }
-
-    return outfit;
   }
 
   Future<TarzSavedOutfit> _hydrateOutfit(TarzSavedOutfit outfit) async {
@@ -144,6 +228,7 @@ class OutfitService {
       createdAt: outfit.createdAt,
       aiImageUrl: outfit.aiImageUrl,
       aiImageStatus: outfit.aiImageStatus,
+      aiGeneratedAt: outfit.aiGeneratedAt,
       aiModel: outfit.aiModel,
       aiProvider: outfit.aiProvider,
     );

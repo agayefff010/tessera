@@ -1,13 +1,18 @@
+import 'package:google_sign_in/google_sign_in.dart';
+
 import '../config/api_config.dart';
 import '../models/auth_user.dart';
 import 'api_client.dart';
 import 'api_exception.dart';
 import 'auth_http.dart';
 import 'auth_storage.dart';
+import 'jwt_payload.dart';
 
 /// Login, qeydiyyat və profil API.
 class AuthService {
   AuthService({ApiClient? client}) : _client = client ?? ApiClient();
+
+  static Future<void>? _googleSignInInitialization;
 
   final ApiClient _client;
 
@@ -34,6 +39,65 @@ class AuthService {
     );
 
     return _saveAuthResponse(response);
+  }
+
+  /// Google ID token-u backend-ə ötürür və nəticəni mövcud auth storage-da saxlayır.
+  /// İstifadəçi ləğv edərsə `null` qaytarır.
+  Future<AuthResult?> loginWithGoogle() async {
+    try {
+      final initialization = _googleSignInInitialization ??= GoogleSignIn
+          .instance
+          .initialize(serverClientId: ApiConfig.googleServerClientId);
+      try {
+        await initialization;
+      } catch (_) {
+        if (identical(_googleSignInInitialization, initialization)) {
+          _googleSignInInitialization = null;
+        }
+        rethrow;
+      }
+
+      final account = await GoogleSignIn.instance.authenticate();
+      final idToken = account.authentication.idToken?.trim();
+      if (idToken == null || idToken.isEmpty) {
+        throw const AuthParseException(
+          'Google ID token alınmadı. Yenidən cəhd edin.',
+        );
+      }
+
+      final AuthHttpResponse response;
+      try {
+        response = await postAuth(
+          ApiConfig.googleLoginPath,
+          body: {'token': idToken},
+        );
+      } on ApiException catch (error) {
+        throw _googleBackendException(error);
+      }
+
+      if (response.data['success'] != true) {
+        throw const ApiParseException(
+          'Serverdən gözlənilməz Google giriş cavabı alındı.',
+        );
+      }
+
+      final result = AuthResult.fromApiResponse(
+        response.data,
+        token: response.token,
+        refreshToken: response.refreshToken,
+      );
+      if (!_isUsableAccessToken(result.token)) {
+        throw const AuthParseException(
+          'Server etibarsız və ya müddəti bitmiş giriş tokeni qaytardı.',
+        );
+      }
+
+      await AuthStorage.instance.saveSession(result);
+      return result;
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      throw ApiException(_googleSignInErrorMessage(error));
+    }
   }
 
   Future<AuthResult> register({
@@ -184,6 +248,43 @@ class AuthService {
     );
     await AuthStorage.instance.saveSession(result);
     return result;
+  }
+
+  ApiException _googleBackendException(ApiException error) {
+    final message = switch (error.statusCode) {
+      400 => 'Google giriş sorğusu qəbul edilmədi. Yenidən cəhd edin.',
+      401 => 'Google hesabı təsdiqlənmədi. Yenidən daxil olun.',
+      429 => 'Çox sayda cəhd edildi. Bir az sonra yenidən yoxlayın.',
+      final statusCode when statusCode != null =>
+        'Google giriş server xətası ($statusCode).',
+      _ => error.message,
+    };
+    return ApiException(message, statusCode: error.statusCode);
+  }
+
+  String _googleSignInErrorMessage(GoogleSignInException error) {
+    return switch (error.code) {
+      GoogleSignInExceptionCode.clientConfigurationError ||
+      GoogleSignInExceptionCode.providerConfigurationError =>
+        'Google OAuth konfiqurasiyası tamamlanmayıb.',
+      GoogleSignInExceptionCode.uiUnavailable =>
+        'Google giriş pəncərəsi açıla bilmədi. Yenidən cəhd edin.',
+      _ => 'Google hesabı ilə giriş mümkün olmadı.',
+    };
+  }
+
+  bool _isUsableAccessToken(String token) {
+    final parts = token.split('.');
+    if (parts.length != 3 || parts.any((part) => part.isEmpty)) return false;
+
+    final payload = JwtPayload.decode(token);
+    final expiresAt = payload?['exp'];
+    if (expiresAt is! num || !expiresAt.isFinite) return false;
+    try {
+      return !JwtPayload.isExpired(token);
+    } on RangeError {
+      return false;
+    }
   }
 
   void dispose() => _client.dispose();

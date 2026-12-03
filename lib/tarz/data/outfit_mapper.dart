@@ -71,6 +71,7 @@ abstract final class OutfitMapper {
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       aiImageUrl: json['aiImageUrl']?.toString(),
       aiImageStatus: json['aiImageStatus']?.toString(),
+      aiGeneratedAt: DateTime.tryParse(json['aiGeneratedAt']?.toString() ?? ''),
       aiModel: json['aiModel']?.toString(),
       aiProvider: json['aiProvider']?.toString(),
     );

@@ -12,7 +12,7 @@ import '../utils/tarz_image_cache.dart';
 import '../widgets/cart/tarz_checkout_sheet.dart';
 import '../widgets/tarz_flash_message.dart';
 
-/// Kombinlərim — `GET /outfits/me`.
+/// Kombinlərim — `GET /outfits/me`, `GET /outfits/ai-usage`, `POST /outfits/:id/generate-ai-image`.
 class TarzOutfitsScreen extends StatefulWidget {
   const TarzOutfitsScreen({super.key});
 
@@ -139,7 +139,41 @@ class _TarzOutfitsScreenState extends State<TarzOutfitsScreen> {
   }
 
   Future<void> _generateAiImage(TarzSavedOutfit outfit) async {
-    if (_generatingAiImages.contains(outfit.id)) return;
+    if (_generatingAiImages.contains(outfit.id) ||
+        _outfits.isGenerating(outfit.id)) {
+      return;
+    }
+
+    // 1. AI hüquq və limitini yoxla
+    final usage = _outfits.aiUsage;
+    if (usage != null) {
+      if (!usage.enabled) {
+        TarzFlashMessage.show(context, 'AI Obraz Generator hazırda aktiv deyil.');
+        return;
+      }
+      if (usage.remaining <= 0) {
+        TarzFlashMessage.show(context, 'AI generasiya limitiniz bitib.');
+        return;
+      }
+    } else if (!_outfits.isLoadingUsage && _outfits.usageError != null) {
+      TarzFlashMessage.show(
+        context,
+        'Limit yoxlanıla bilmədi. Zəhmət olmasa yenidən cəhd edin.',
+      );
+      await _outfits.fetchAiUsage(force: true);
+      return;
+    }
+
+    // 2. Müştəri tərəfi yoxlama: ən azı 3 şəkilli məhsul
+    final validImagesCount = outfit.validProductsWithImagesCount;
+    if (validImagesCount < 3) {
+      TarzFlashMessage.show(
+        context,
+        'Kombin üçün ən azı 3 şəkilli məhsul tələb olunur.',
+      );
+      return;
+    }
+
     setState(() => _generatingAiImages.add(outfit.id));
     try {
       await _outfits.generateAiImage(outfit);
@@ -147,7 +181,25 @@ class _TarzOutfitsScreenState extends State<TarzOutfitsScreen> {
       TarzFlashMessage.show(context, 'AI obraz yaradıldı');
     } on ApiException catch (e) {
       if (!mounted) return;
-      TarzFlashMessage.show(context, e.message);
+      final msg = e.message.trim();
+      final isTimeout = msg.toLowerCase().contains('vaxtı bitdi') ||
+          msg.toLowerCase().contains('timeout') ||
+          msg.toLowerCase().contains('server cavab vermədi');
+
+      if (isTimeout) {
+        TarzFlashMessage.show(
+          context,
+          'Server cavab vermədi. AI obrazın statusu yoxlanılır...',
+        );
+        // Timeout olduqda POST təkrar göndərilmir, vəziyyət GET /outfits/me ilə uzlaşdırılır
+        final reconciled = await _outfits.reconcileAfterTimeout(outfit);
+        if (!mounted) return;
+        if (reconciled.isCompleted) {
+          TarzFlashMessage.show(context, 'AI obraz hazırdır');
+        }
+      } else {
+        TarzFlashMessage.show(context, e.message);
+      }
     } catch (_) {
       if (!mounted) return;
       TarzFlashMessage.show(context, 'AI obraz yaradılmadı');
@@ -193,6 +245,15 @@ class _TarzOutfitsScreenState extends State<TarzOutfitsScreen> {
                       ),
                     ),
                   ),
+                  if (_loggedIn && !_checkingAuth)
+                    SliverToBoxAdapter(
+                      child: _AiUsageCard(
+                        usage: _outfits.aiUsage,
+                        loading: _outfits.isLoadingUsage,
+                        error: _outfits.usageError,
+                        onRetry: () => _outfits.fetchAiUsage(force: true),
+                      ),
+                    ),
                   if (_checkingAuth || (_loggedIn && _outfits.isLoading))
                     const SliverFillRemaining(
                       hasScrollBody: false,
@@ -233,11 +294,15 @@ class _TarzOutfitsScreenState extends State<TarzOutfitsScreen> {
                           final outfit = _outfits.outfits[index];
                           return _SavedOutfitCard(
                             outfit: outfit,
+                            usage: _outfits.aiUsage,
+                            loadingUsage: _outfits.isLoadingUsage,
+                            usageError: _outfits.usageError,
                             onProductTap: _openProduct,
                             deleting: _deletingOutfits.contains(outfit.id),
                             onDelete: () => _confirmDeleteOutfit(outfit),
                             generatingAiImage:
-                                _generatingAiImages.contains(outfit.id),
+                                _generatingAiImages.contains(outfit.id) ||
+                                    _outfits.isGenerating(outfit.id),
                             onGenerateAiImage: () => _generateAiImage(outfit),
                           );
                         },
@@ -314,9 +379,240 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
+/// AI hüququ və limitlərin göstərilməsi bloku.
+class _AiUsageCard extends StatelessWidget {
+  const _AiUsageCard({
+    required this.usage,
+    required this.loading,
+    this.error,
+    this.onRetry,
+  });
+
+  final TarzAiUsage? usage;
+  final bool loading;
+  final String? error;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading && usage == null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFECECEC)),
+          ),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: 12),
+                Text(
+                  'AI istifadə limiti yüklənir...',
+                  style: TextStyle(fontSize: 13, color: TarzColors.inkMuted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (error != null && usage == null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFECECEC)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: Colors.orange,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    error!,
+                    style: const TextStyle(fontSize: 12, color: TarzColors.ink),
+                  ),
+                ),
+                if (onRetry != null)
+                  TextButton(
+                    onPressed: onRetry,
+                    child: const Text('Yenidən yoxla',
+                        style: TextStyle(fontSize: 12)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (usage == null) return const SizedBox.shrink();
+
+    final limitLabel = usage!.isDaily ? 'Günlük limit' : 'Həftəlik limit';
+    final isDisabled = !usage!.enabled;
+    final isExhausted = usage!.remaining <= 0;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isDisabled || isExhausted
+                ? const Color(0xFFFFD54F)
+                : const Color(0xFFECECEC),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 18,
+                    color: Color(0xFF4A68FF),
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'AI Obraz Generator',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: TarzColors.ink,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: isDisabled || isExhausted
+                          ? const Color(0xFFFFF3E0)
+                          : const Color(0xFFE8F5E9),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Qalan: ${usage!.remaining}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: isDisabled || isExhausted
+                            ? const Color(0xFFE65100)
+                            : const Color(0xFF2E7D32),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '$limitLabel: ${usage!.limitCount}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      'İstifadə olunub: ${usage!.usedCount}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      'Qalan AI hüququ: ${usage!.remaining}',
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: TarzColors.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (isDisabled) ...[
+                const SizedBox(height: 8),
+                const Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded,
+                        size: 14, color: Color(0xFFD32F2F)),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'AI Obraz Generator hazırda aktiv deyil.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFD32F2F),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ] else if (isExhausted) ...[
+                const SizedBox(height: 8),
+                const Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded,
+                        size: 14, color: Color(0xFFE65100)),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'AI generasiya limitiniz bitib.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFE65100),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SavedOutfitCard extends StatelessWidget {
   const _SavedOutfitCard({
     required this.outfit,
+    this.usage,
+    this.loadingUsage = false,
+    this.usageError,
     this.deleting = false,
     this.generatingAiImage = false,
     this.onDelete,
@@ -325,11 +621,37 @@ class _SavedOutfitCard extends StatelessWidget {
   });
 
   final TarzSavedOutfit outfit;
+  final TarzAiUsage? usage;
+  final bool loadingUsage;
+  final String? usageError;
   final bool deleting;
   final bool generatingAiImage;
   final VoidCallback? onDelete;
   final ValueChanged<TarzProductPreview>? onProductTap;
   final VoidCallback? onGenerateAiImage;
+
+  bool get _canGenerate {
+    if (generatingAiImage || outfit.isGenerating) return false;
+    if (usage != null) {
+      if (!usage!.enabled || usage!.remaining <= 0) return false;
+    } else if (!loadingUsage && usageError != null) {
+      return false;
+    }
+    return true;
+  }
+
+  String get _buttonLabel {
+    if (generatingAiImage || outfit.isGenerating) {
+      return 'AI obraz yaradılır...';
+    }
+    if (outfit.isCompleted) {
+      return 'AI obrazı yenidən yarat';
+    }
+    if (outfit.isFailed) {
+      return 'Yenidən cəhd et';
+    }
+    return 'AI obraz yarat';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -396,143 +718,190 @@ class _SavedOutfitCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-            if (products.isNotEmpty)
-              SizedBox(
-                height: 118,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: products.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) {
-                    final product = products[i];
-                    final url = product.imageUrl;
-                    final cache = TarzImageCache.px(context, 96);
-                    return GestureDetector(
-                      onTap: onProductTap == null
-                          ? null
-                          : () => onProductTap!(product),
-                      child: SizedBox(
-                        width: 80,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: url == null || url.isEmpty
-                                    ? ColoredBox(
-                                        color: const Color(0xFFF0F0F0),
-                                        child: Icon(
-                                          Icons.checkroom_outlined,
-                                          color: TarzColors.inkMuted
-                                              .withValues(alpha: 0.4),
-                                        ),
-                                      )
-                                    : Image.network(
-                                        url,
-                                        fit: BoxFit.cover,
-                                        cacheWidth: cache,
-                                        cacheHeight: cache,
-                                        errorBuilder: (_, __, ___) =>
-                                            const ColoredBox(
-                                          color: Color(0xFFF0F0F0),
-                                        ),
-                                      ),
+                if (products.isNotEmpty)
+                  SizedBox(
+                    height: 118,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: products.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, i) {
+                        final product = products[i];
+                        final url = product.imageUrl;
+                        final cache = TarzImageCache.px(context, 96);
+                        return GestureDetector(
+                          onTap: onProductTap == null
+                              ? null
+                              : () => onProductTap!(product),
+                          child: SizedBox(
+                            width: 80,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: url == null || url.isEmpty
+                                        ? ColoredBox(
+                                            color: const Color(0xFFF0F0F0),
+                                            child: Icon(
+                                              Icons.checkroom_outlined,
+                                              color: TarzColors.inkMuted
+                                                  .withValues(alpha: 0.4),
+                                            ),
+                                          )
+                                        : Image.network(
+                                            url,
+                                            fit: BoxFit.cover,
+                                            cacheWidth: cache,
+                                            cacheHeight: cache,
+                                            errorBuilder: (_, __, ___) =>
+                                                const ColoredBox(
+                                              color: Color(0xFFF0F0F0),
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  product.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: TarzColors.ink,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                else
+                  Text(
+                    '${outfit.items.length} məhsul',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                    ),
+                  ),
+                const SizedBox(height: 10),
+                Text(
+                  '${outfit.items.length} məhsul',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: TarzColors.inkMuted.withValues(alpha: 0.85),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (outfit.hasAiImage) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: AspectRatio(
+                      aspectRatio: 4 / 5,
+                      child: Image.network(
+                        outfit.aiImageUrl!,
+                        fit: BoxFit.cover,
+                        cacheWidth: TarzImageCache.px(context, 360),
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) return child;
+                          return const ColoredBox(
+                            color: Color(0xFFF0F0F0),
+                            child: Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              product.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: TarzColors.ink,
-                              ),
+                          );
+                        },
+                        errorBuilder: (_, __, ___) => const ColoredBox(
+                          color: Color(0xFFF0F0F0),
+                          child: Center(
+                            child: Icon(
+                              Icons.broken_image_outlined,
+                              color: TarzColors.inkMuted,
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              )
-            else
-              Text(
-                '${outfit.items.length} məhsul',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: TarzColors.inkMuted.withValues(alpha: 0.9),
-                ),
-              ),
-            const SizedBox(height: 10),
-            Text(
-              '${outfit.items.length} məhsul',
-              style: TextStyle(
-                fontSize: 12,
-                color: TarzColors.inkMuted.withValues(alpha: 0.85),
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (outfit.hasAiImage) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AspectRatio(
-                  aspectRatio: 4 / 5,
-                  child: Image.network(
-                    outfit.aiImageUrl!,
-                    fit: BoxFit.cover,
-                    cacheWidth: TarzImageCache.px(context, 360),
-                    errorBuilder: (_, __, ___) =>
-                        const ColoredBox(color: Color(0xFFF0F0F0)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                SizedBox(
+                  height: 46,
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _canGenerate ? onGenerateAiImage : null,
+                    icon: generatingAiImage || outfit.isGenerating
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.auto_awesome_rounded, size: 18),
+                    label: Text(
+                      _buttonLabel,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: TarzColors.ink,
+                      side: const BorderSide(color: TarzColors.ink, width: 1.1),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-            ],
-            SizedBox(
-              height: 46,
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: generatingAiImage ? null : onGenerateAiImage,
-                icon: generatingAiImage
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.auto_awesome_rounded, size: 18),
-                label: Text(
-                  generatingAiImage
-                      ? 'AI obraz yaradılır...'
-                      : outfit.hasAiImage
-                          ? 'AI obrazı yenilə'
-                          : 'AI obraz yarat',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                if (usage != null && !usage!.enabled) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'AI Obraz Generator hazırda aktiv deyil.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFD32F2F),
+                    ),
                   ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: TarzColors.ink,
-                  side: const BorderSide(color: TarzColors.ink, width: 1.1),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                ] else if (usage != null && usage!.remaining <= 0) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'AI generasiya limitiniz bitib.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFE65100),
+                    ),
                   ),
-                ),
-              ),
-            ),
-            if (outfit.aiImageStatus != null &&
-                outfit.aiImageStatus!.trim().isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                'AI status: ${_aiStatusLabel(outfit.aiImageStatus!)}',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: TarzColors.inkMuted.withValues(alpha: 0.8),
-                ),
-              ),
-            ],
+                ] else if (outfit.validProductsWithImagesCount < 3) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Kombin üçün ən azı 3 şəkilli məhsul tələb olunur.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: TarzColors.inkMuted,
+                    ),
+                  ),
+                ],
+                if (outfit.aiImageStatus != null &&
+                    outfit.aiImageStatus!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'AI status: ${_aiStatusLabel(outfit.aiImageStatus!)}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: TarzColors.inkMuted.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -542,12 +911,13 @@ class _SavedOutfitCard extends StatelessWidget {
   }
 
   String _aiStatusLabel(String raw) {
-    final value = raw.toLowerCase();
-    if (value.contains('complete')) return 'hazırdır';
-    if (value.contains('pending') || value.contains('process')) {
+    final value = raw.toLowerCase().trim();
+    if (value == 'completed') return 'hazırdır';
+    if (value == 'generating' || value == 'pending' || value == 'processing') {
       return 'hazırlanır';
     }
-    if (value.contains('fail') || value.contains('error')) return 'alınmadı';
+    if (value == 'failed' || value == 'error') return 'alınmadı';
+    if (value == 'none') return 'yaradılmayıb';
     return raw;
   }
 }

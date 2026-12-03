@@ -2,6 +2,10 @@ import 'package:flutter/foundation.dart';
 
 import 'tarz_product_preview.dart';
 
+typedef OutfitProduct = TarzProductPreview;
+typedef OutfitItem = TarzOutfitItem;
+typedef Outfit = TarzGeneratedOutfit;
+
 /// Outfit generate-dəki bir element (ayaqqabı / üst / çanta / anchor).
 @immutable
 class TarzOutfitItem {
@@ -10,16 +14,21 @@ class TarzOutfitItem {
     required this.product,
   });
 
-  /// Backend role: `shoes`, `bag`, `outerwear`, `full-body`, …
+  /// Backend role: `top`, `bottom`, `shoes`, `outerwear`, `bag`, `accessory`, `full-body`, …
   final String role;
   final TarzProductPreview product;
 
   bool get isShoes => role == 'shoes';
   bool get isBag => role == 'bag';
   bool get isOuterwear =>
-      role == 'outerwear' || role == 'jacket' || role == 'tops' || role == 'top';
+      role == 'outerwear' || role == 'jacket';
+  bool get isTop =>
+      role == 'top' || role == 'tops';
+  bool get isBottom =>
+      role == 'bottom' || role == 'bottoms' || role == 'pants';
+  bool get isAccessory => role == 'accessory';
   bool get isAnchorBody =>
-      role == 'full-body' || role == 'dress' || role == 'bottoms' || role == 'pants';
+      role == 'full-body' || role == 'dress' || isBottom || isTop;
 }
 
 @immutable
@@ -143,15 +152,19 @@ abstract final class TarzOutfitRoleLabels {
         return 'Çanta seç';
       case 'outerwear':
       case 'jacket':
-      case 'tops':
-      case 'top':
         return 'Üst geyim seç';
-      case 'full-body':
-      case 'dress':
-        return 'Geyim seç';
+      case 'top':
+      case 'tops':
+        return 'Köynək / Üst seç';
+      case 'bottom':
       case 'bottoms':
       case 'pants':
         return 'Alt geyim seç';
+      case 'accessory':
+        return 'Aksesuar seç';
+      case 'full-body':
+      case 'dress':
+        return 'Geyim seç';
       default:
         return 'Məhsul seç';
     }
@@ -168,6 +181,7 @@ class TarzSavedOutfit {
     this.createdAt,
     this.aiImageUrl,
     this.aiImageStatus,
+    this.aiGeneratedAt,
     this.aiModel,
     this.aiProvider,
   });
@@ -178,6 +192,7 @@ class TarzSavedOutfit {
   final DateTime? createdAt;
   final String? aiImageUrl;
   final String? aiImageStatus;
+  final DateTime? aiGeneratedAt;
   final String? aiModel;
   final String? aiProvider;
 
@@ -196,6 +211,22 @@ class TarzSavedOutfit {
 
   bool get hasAiImage => aiImageUrl != null && aiImageUrl!.trim().isNotEmpty;
 
+  bool get isGenerating =>
+      aiImageStatus?.toLowerCase() == 'generating' ||
+      aiImageStatus?.toLowerCase() == 'pending' ||
+      aiImageStatus?.toLowerCase() == 'processing';
+
+  bool get isCompleted =>
+      aiImageStatus?.toLowerCase() == 'completed' && hasAiImage;
+
+  bool get isFailed =>
+      aiImageStatus?.toLowerCase() == 'failed' ||
+      aiImageStatus?.toLowerCase() == 'error';
+
+  int get validProductsWithImagesCount => items
+      .where((e) => e.product.imageUrl != null && e.product.imageUrl!.trim().isNotEmpty)
+      .length;
+
   TarzSavedOutfit copyWith({
     String? id,
     String? name,
@@ -203,6 +234,7 @@ class TarzSavedOutfit {
     DateTime? createdAt,
     String? aiImageUrl,
     String? aiImageStatus,
+    DateTime? aiGeneratedAt,
     String? aiModel,
     String? aiProvider,
   }) {
@@ -213,8 +245,62 @@ class TarzSavedOutfit {
       createdAt: createdAt ?? this.createdAt,
       aiImageUrl: aiImageUrl ?? this.aiImageUrl,
       aiImageStatus: aiImageStatus ?? this.aiImageStatus,
+      aiGeneratedAt: aiGeneratedAt ?? this.aiGeneratedAt,
       aiModel: aiModel ?? this.aiModel,
       aiProvider: aiProvider ?? this.aiProvider,
+    );
+  }
+}
+
+/// `GET /outfits/ai-usage` modeli.
+@immutable
+class TarzAiUsage {
+  const TarzAiUsage({
+    required this.enabled,
+    required this.limitType,
+    required this.limitCount,
+    required this.usedCount,
+    required this.remaining,
+  });
+
+  final bool enabled;
+  final String limitType; // "daily" və ya "weekly"
+  final int limitCount;
+  final int usedCount;
+  final int remaining;
+
+  bool get isDaily => limitType.toLowerCase() == 'daily';
+  bool get isWeekly => limitType.toLowerCase() == 'weekly';
+
+  String get limitTypeLabelAz {
+    if (isDaily) return 'Günlük limit';
+    if (isWeekly) return 'Həftəlik limit';
+    return 'Limit';
+  }
+
+  TarzAiUsage copyWith({
+    bool? enabled,
+    String? limitType,
+    int? limitCount,
+    int? usedCount,
+    int? remaining,
+  }) {
+    return TarzAiUsage(
+      enabled: enabled ?? this.enabled,
+      limitType: limitType ?? this.limitType,
+      limitCount: limitCount ?? this.limitCount,
+      usedCount: usedCount ?? this.usedCount,
+      remaining: remaining ?? this.remaining,
+    );
+  }
+
+  factory TarzAiUsage.fromJson(Map<String, dynamic> json) {
+    return TarzAiUsage(
+      enabled: json['enabled'] == true,
+      limitType: json['limitType']?.toString() ?? 'weekly',
+      limitCount: (json['limitCount'] as num?)?.toInt() ?? 0,
+      usedCount: (json['usedCount'] as num?)?.toInt() ?? 0,
+      remaining: (json['remaining'] as num?)?.toInt() ?? 0,
     );
   }
 }

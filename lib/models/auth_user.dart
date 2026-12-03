@@ -10,6 +10,7 @@ class AuthUser {
     required this.email,
     this.role,
     this.phone,
+    this.avatar,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -19,6 +20,7 @@ class AuthUser {
       email: json['email']?.toString() ?? '',
       role: json['role']?.toString(),
       phone: json['phone']?.toString(),
+      avatar: json['avatar']?.toString(),
     );
   }
 
@@ -27,6 +29,7 @@ class AuthUser {
   final String email;
   final String? role;
   final String? phone;
+  final String? avatar;
 
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+'));
@@ -40,6 +43,7 @@ class AuthUser {
   AuthUser copyWith({
     String? name,
     String? phone,
+    String? avatar,
   }) {
     return AuthUser(
       id: id,
@@ -47,6 +51,7 @@ class AuthUser {
       email: email,
       role: role,
       phone: phone ?? this.phone,
+      avatar: avatar ?? this.avatar,
     );
   }
 }

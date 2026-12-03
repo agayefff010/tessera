@@ -92,6 +92,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  Future<void> _submitGoogleLogin() async {
+    if (_loading.value) return;
+
+    FocusScope.of(context).unfocus();
+    _loading.value = true;
+    try {
+      final result = await _authService.loginWithGoogle();
+      if (result == null || !mounted) return;
+      try {
+        await TarzWishlistController.instance.reload();
+        await TarzCartController.instance.reload();
+        await TarzOrdersController.instance.reload();
+      } catch (_) {}
+      if (!mounted) return;
+      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    } on ApiException catch (e) {
+      if (mounted) _toast(e.message);
+    } on AuthParseException catch (e) {
+      if (mounted) _toast(e.message);
+    } on ApiParseException catch (e) {
+      if (mounted) _toast(e.message);
+    } catch (_) {
+      if (mounted) _toast('Google ilə daxil olmaq mümkün olmadı.');
+    } finally {
+      if (mounted) _loading.value = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] RegisterScreen');
@@ -260,10 +288,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ),
                             ),
                             const SizedBox(height: 22),
-                            RegisterSocialButton(
-                              label: 'Google ilə daxil ol',
-                              leading: RegisterSocialIcons.google(),
-                              onPressed: () => _toast('Google'),
+                            ValueListenableBuilder<bool>(
+                              valueListenable: _loading,
+                              builder: (context, isLoading, _) {
+                                return RegisterSocialButton(
+                                  label: 'Google ilə daxil ol',
+                                  leading: isLoading
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : RegisterSocialIcons.google(),
+                                  onPressed:
+                                      isLoading ? null : _submitGoogleLogin,
+                                );
+                              },
                             ),
                             const SizedBox(height: 14),
                             RegisterSocialButton(

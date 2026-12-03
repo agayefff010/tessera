@@ -78,7 +78,7 @@ class ApiClient {
 
     final message = _extractMessage(data) ??
         'Server xətası (${response.statusCode})';
-    throw ApiException(message, statusCode: response.statusCode);
+    throw ApiException(message, statusCode: response.statusCode, data: data);
   }
 
   Future<void> delete(
@@ -119,7 +119,7 @@ class ApiClient {
 
     final message = _extractMessage(data) ??
         'Server xətası (${response.statusCode})';
-    throw ApiException(message, statusCode: response.statusCode);
+    throw ApiException(message, statusCode: response.statusCode, data: data);
   }
 
   Future<Map<String, dynamic>> put(
@@ -161,7 +161,7 @@ class ApiClient {
 
     final message = _extractMessage(data) ??
         'Server xətası (${response.statusCode})';
-    throw ApiException(message, statusCode: response.statusCode);
+    throw ApiException(message, statusCode: response.statusCode, data: data);
   }
 
   Future<Map<String, dynamic>> patch(
@@ -203,7 +203,7 @@ class ApiClient {
 
     final message = _extractMessage(data) ??
         'Server xətası (${response.statusCode})';
-    throw ApiException(message, statusCode: response.statusCode);
+    throw ApiException(message, statusCode: response.statusCode, data: data);
   }
 
   /// Multipart POST — məs. rəy şəkilləri.
@@ -251,13 +251,14 @@ class ApiClient {
 
     final message = _extractMessage(data) ??
         'Server xətası (${response.statusCode})';
-    throw ApiException(message, statusCode: response.statusCode);
+    throw ApiException(message, statusCode: response.statusCode, data: data);
   }
 
   Future<ApiPostResult> post(
     String path, {
     required Map<String, dynamic> body,
     String? bearerToken,
+    Duration? timeout,
   }) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path');
     final headers = <String, String>{
@@ -272,7 +273,7 @@ class ApiClient {
     try {
       response = await _client
           .post(uri, headers: headers, body: jsonEncode(body))
-          .timeout(const Duration(seconds: 30));
+          .timeout(timeout ?? const Duration(seconds: 30));
     } on Exception catch (e) {
       _networkError(e);
     }
@@ -298,7 +299,7 @@ class ApiClient {
 
     final message = _extractMessage(data) ??
         'Server xətası (${response.statusCode})';
-    throw ApiException(message, statusCode: response.statusCode);
+    throw ApiException(message, statusCode: response.statusCode, data: data);
   }
 
   /// Backend JWT-ni `Set-Cookie: token=...` ilə göndərir.

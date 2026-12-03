@@ -5,9 +5,12 @@ abstract final class ApiConfig {
 
   static const String loginPath = '/auth/login';
   static const String registerPath = '/auth/register';
+  static const String googleLoginPath = '/auth/google';
   static const String refreshPath = '/auth/refresh';
   static const String mePath = '/auth/me';
   static const String profilePath = '/auth/profile';
+  static const String googleServerClientId =
+      '1018055755115-aem1it082e4hgcpp3jal1b3elmiicrc9.apps.googleusercontent.com';
   static const String checkoutPath = '/checkout';
   static const String ordersPath = '/orders';
   static const String bannersPath = '/banners';

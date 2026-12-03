@@ -466,10 +466,17 @@ class ProductRepository {
   }
 
   /// `GET /outfits/generate/:slug` — ayaqqabı + üst + çanta.
-  Future<TarzGeneratedOutfit> fetchGeneratedOutfit(String slug) async {
+  Future<TarzGeneratedOutfit> fetchGeneratedOutfit(String slug, {String? role, TarzProductPreview? fallbackAnchor}) async {
     final trimmed = slug.trim();
     if (trimmed.isEmpty) return TarzGeneratedOutfit.empty;
-    final body = await _client.get('/outfits/generate/$trimmed');
+    final query = <String, String>{};
+    if (role != null && role.trim().isNotEmpty) {
+      query['role'] = role.trim();
+    }
+    final body = await _client.get(
+      '/outfits/generate/$trimmed',
+      query: query.isEmpty ? null : query,
+    );
     return OutfitMapper.fromResponse(body);
   }
 

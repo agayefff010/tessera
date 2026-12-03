@@ -19,7 +19,9 @@ import '../widgets/tarz_flash_message.dart';
 
 /// AI kombin generasiya — məhsul seç → `GET /outfits/generate/:slug` → saxla.
 class TarzAiOutfitGenerateScreen extends StatefulWidget {
-  const TarzAiOutfitGenerateScreen({super.key});
+  const TarzAiOutfitGenerateScreen({super.key, this.initialProduct});
+
+  final TarzProductPreview? initialProduct;
 
   @override
   State<TarzAiOutfitGenerateScreen> createState() =>
@@ -31,6 +33,7 @@ class _TarzAiOutfitGenerateScreenState
   final _searchController = TextEditingController();
   final _repo = ProductRepository();
   final _auth = AuthService();
+  final _outfitsController = TarzOutfitsController.instance;
 
   Timer? _debounce;
   int _requestId = 0;
@@ -44,14 +47,40 @@ class _TarzAiOutfitGenerateScreenState
   TarzProductPreview? _anchor;
   TarzGeneratedOutfit _outfit = TarzGeneratedOutfit.empty;
   String? _error;
+  String? _lastGeneratedIdentifier;
+
+  @override
+  void initState() {
+    super.initState();
+    _outfitsController.addListener(_onOutfitsChanged);
+    _auth.isLoggedIn().then((loggedIn) {
+      if (loggedIn && mounted) {
+        _outfitsController.fetchAiUsage();
+      }
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final product = widget.initialProduct ??
+          (ModalRoute.of(context)?.settings.arguments as TarzProductPreview?);
+      if (product != null && _anchor == null) {
+        _generateFrom(product);
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _outfitsController.removeListener(_onOutfitsChanged);
     _debounce?.cancel();
     _searchController.dispose();
     _repo.dispose();
     _auth.dispose();
     super.dispose();
+  }
+
+  void _onOutfitsChanged() {
+    if (mounted) setState(() {});
   }
 
   void _toast(String message) => TarzFlashMessage.show(context, message);
@@ -93,13 +122,22 @@ class _TarzAiOutfitGenerateScreenState
   }
 
   Future<void> _generateFrom(TarzProductPreview product) async {
-    final slug = product.slug?.trim();
-    if (slug == null || slug.isEmpty) {
+    final identifier = (product.slug != null && product.slug!.trim().isNotEmpty)
+        ? product.slug!.trim()
+        : product.id.trim();
+
+    if (identifier.isEmpty) {
       _toast('Bu məhsul üçün kombin yaradıla bilməz');
       return;
     }
 
+    if (_generating) return;
+    if (_lastGeneratedIdentifier == identifier && _outfit.displayItems.isNotEmpty) {
+      return;
+    }
+
     FocusScope.of(context).unfocus();
+    _lastGeneratedIdentifier = identifier;
     setState(() {
       _anchor = product;
       _generating = true;
@@ -110,7 +148,10 @@ class _TarzAiOutfitGenerateScreenState
     });
 
     try {
-      final outfit = await _repo.fetchGeneratedOutfit(slug);
+      final outfit = await _repo.fetchGeneratedOutfit(
+        identifier,
+        fallbackAnchor: product,
+      );
       if (!mounted) return;
       setState(() {
         _outfit = outfit;
@@ -161,6 +202,11 @@ class _TarzAiOutfitGenerateScreenState
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
       if (!mounted) return;
+      if (e.statusCode == 401) {
+        _toast('Sessiyanın vaxtı bitib. Zəhmət olmasa yenidən daxil olun.');
+        await Navigator.of(context).pushNamed(AppRoutes.login);
+        return;
+      }
       _toast(e.message);
     } catch (_) {
       if (!mounted) return;
@@ -217,11 +263,62 @@ class _TarzAiOutfitGenerateScreenState
     return TarzPriceUtils.formatManatSpaced(sum);
   }
 
+  Widget _buildAiUsageIndicator(TarzAiUsage usage) {
+    final limitLabel = usage.isDaily ? 'Günlük' : 'Həftəlik';
+    final isExhausted = usage.remaining <= 0;
+    final isDisabled = !usage.enabled;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: isDisabled || isExhausted
+            ? const Color(0xFFFFF3E0)
+            : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDisabled || isExhausted
+              ? const Color(0xFFFFD54F)
+              : const Color(0xFFE0E0E0),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.auto_awesome_rounded,
+            size: 16,
+            color: isDisabled || isExhausted
+                ? const Color(0xFFE65100)
+                : const Color(0xFF4A68FF),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              isDisabled
+                  ? 'AI Obraz Generator hazırda aktiv deyil.'
+                  : isExhausted
+                      ? 'AI generasiya limitiniz bitib.'
+                      : '$limitLabel limit: ${usage.limitCount} · Qalan AI hüququ: ${usage.remaining}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: isDisabled
+                    ? const Color(0xFFD32F2F)
+                    : (isExhausted ? const Color(0xFFE65100) : TarzColors.ink),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzAiOutfitGenerateScreen');
     final items = _outfit.displayItems;
     final busy = _generating || _saving || _addingToCart;
+    final usage = _outfitsController.aiUsage;
 
     return Scaffold(
       backgroundColor: TarzColors.background,
@@ -235,6 +332,7 @@ class _TarzAiOutfitGenerateScreenState
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
+          if (usage != null) _buildAiUsageIndicator(usage),
           TextField(
             controller: _searchController,
             onChanged: _onQueryChanged,

@@ -125,6 +125,8 @@ class AuthStorage {
         'email': user.email,
         'role': user.role,
         if (user.phone != null && user.phone!.isNotEmpty) 'phone': user.phone,
+        if (user.avatar != null && user.avatar!.isNotEmpty)
+          'avatar': user.avatar,
       });
 
   Future<String?> _readAccessRaw() async {
@@ -207,7 +209,7 @@ class AuthStorage {
       }
 
       final nextRefresh = response.refreshToken ?? refreshToken;
-    
+
       await _writeSession(
         accessToken: access,
         refreshToken: nextRefresh,

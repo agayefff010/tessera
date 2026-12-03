@@ -40,9 +40,9 @@ Future<AuthHttpResponse> postAuth(
     final responseBody = await response.transform(utf8.decoder).join();
 
     final headerCookies = _cookieHeaderValues(response.headers);
-  
+
     for (final c in response.cookies) {
-      print('[auth]   cookie ${c.name}=${_preview(c.value)}');
+      print('[auth]   cookie ${c.name} received');
     }
     
 
@@ -165,12 +165,6 @@ List<String> _cookieHeaderValues(HttpHeaders headers) {
     values.addAll(cookieValues);
   });
   return values;
-}
-
-String _preview(String value) {
-  if (value.length <= 24) return value;
-  return '${value.substring(0, 12)}...${value.substring(value.length - 8)} '
-      '(len=${value.length})';
 }
 
 String? _messageFromBody(Map<String, dynamic>? data) {
