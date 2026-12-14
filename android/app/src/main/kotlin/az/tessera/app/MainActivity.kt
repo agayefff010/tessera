@@ -1,4 +1,4 @@
-package com.example.tessera
+package az.tessera.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -16,6 +16,8 @@ abstract final class ApiConfig {
   static const String bannersPath = '/banners';
   static const String adminBannersPath = '/admin/banners';
   static const String advertisementsActivePath = '/advertisements/active';
+  static const String vendorsPublicPath = '/vendors/public';
+  static const String vendorsPath = '/vendors';
   static const String vendorsSlugPath = '/vendors/slug';
 
   static const String epointInitPath = '/checkout/epoint/init';

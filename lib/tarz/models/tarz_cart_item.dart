@@ -18,6 +18,9 @@ class TarzCartItem {
     this.size,
     this.color,
     this.vendor,
+    this.vendorAddress,
+    this.vendorStoreAddresses = const [],
+    this.vendorDeliveryAvailable,
   });
 
   final String id;
@@ -35,6 +38,34 @@ class TarzCartItem {
   final String? size;
   final String? color;
   final String? vendor;
+  final String? vendorAddress;
+  final List<String> vendorStoreAddresses;
+  final bool? vendorDeliveryAvailable;
+
+  TarzCartItem copyWith({
+    int? quantity,
+  }) {
+    return TarzCartItem(
+      id: id,
+      productId: productId,
+      title: title,
+      brand: brand,
+      priceLabel: priceLabel,
+      imageAsset: imageAsset,
+      imageUrl: imageUrl,
+      priceManat: priceManat,
+      originalPriceLabel: originalPriceLabel,
+      originalPriceManat: originalPriceManat,
+      badgeLabel: badgeLabel,
+      quantity: quantity ?? this.quantity,
+      size: size,
+      color: color,
+      vendor: vendor,
+      vendorAddress: vendorAddress,
+      vendorStoreAddresses: vendorStoreAddresses,
+      vendorDeliveryAvailable: vendorDeliveryAvailable,
+    );
+  }
 }
 
 @immutable

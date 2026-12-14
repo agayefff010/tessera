@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
+import '../../services/api_exception.dart';
 import '../../services/auth_storage.dart';
 import '../../services/cart_service.dart';
 import '../../services/cart_storage.dart';
 import '../data/cart_mapper.dart';
-import '../data/tarz_product_assets.dart';
 import '../models/tarz_cart_item.dart';
 import '../models/tarz_product_preview.dart';
 import 'tarz_price_utils.dart';
@@ -23,6 +23,10 @@ class TarzCartController extends ChangeNotifier {
   final List<TarzCartItem> _items = [];
   final Map<String, ValueNotifier<TarzCartItem>> _lineNotifiers = {};
   final ValueNotifier<int> listRevision = ValueNotifier<int>(0);
+  final Map<String, int> _pendingQuantities = {};
+  final Map<String, Future<void>> _productSyncFutures = {};
+  final Map<String, Future<void>> _productOpTail = {};
+  int _mutationRevision = 0;
 
   CartServerTotals? _serverTotals;
 
@@ -137,10 +141,15 @@ class TarzCartController extends ChangeNotifier {
         ? TarzPriceUtils.parseManat(product.originalPriceLabel!)
         : null;
 
-    final index = _items.indexWhere((e) => e.id == lineId);
+    var index = _items.indexWhere((e) => e.id == lineId);
+    if (index < 0) {
+      index = _items.indexWhere(
+        (e) => e.id == productId && e.size == null && e.color == null,
+      );
+    }
     if (index >= 0) {
       final existing = _items[index];
-      await updateQuantity(lineId, existing.quantity + 1);
+      await updateQuantity(existing.id, existing.quantity + 1);
       return;
     }
 
@@ -150,7 +159,7 @@ class TarzCartController extends ChangeNotifier {
       title: product.title,
       brand: product.brand ?? 'Tessera',
       priceLabel: product.priceLabel,
-      imageAsset: product.imageAsset ?? TarzProductAssets.nikeV5Rnr,
+      imageAsset: product.imageAsset ?? '',
       imageUrl: product.imageUrl,
       originalPriceLabel: product.originalPriceLabel,
       badgeLabel: product.badgeLabel,
@@ -161,6 +170,8 @@ class TarzCartController extends ChangeNotifier {
       color: color,
       vendor: vendor,
     );
+    _mutationRevision++;
+    final addRev = _mutationRevision;
     _items.add(created);
     _serverTotals = null;
     _syncLine(created);
@@ -168,7 +179,7 @@ class TarzCartController extends ChangeNotifier {
     notifyListeners();
 
     await _persistLocal();
-    await _syncAdd(productId);
+    await _syncAdd(productId, addRev);
   }
 
   Future<void> updateQuantity(String id, int quantity) async {
@@ -177,38 +188,19 @@ class TarzCartController extends ChangeNotifier {
     if (index < 0) return;
 
     final existing = _items[index];
-    final updated = TarzCartItem(
-      id: existing.id,
-      productId: existing.productId,
-      title: existing.title,
-      brand: existing.brand,
-      priceLabel: existing.priceLabel,
-      imageAsset: existing.imageAsset,
-      imageUrl: existing.imageUrl,
-      originalPriceLabel: existing.originalPriceLabel,
-      badgeLabel: existing.badgeLabel,
-      quantity: quantity,
-      priceManat: existing.priceManat,
-      originalPriceManat: existing.originalPriceManat,
-      size: existing.size,
-      color: existing.color,
-      vendor: existing.vendor,
-    );
+    if (existing.quantity == quantity) return;
+
+    final updated = existing.copyWith(quantity: quantity);
     _items[index] = updated;
     _serverTotals = null;
+    _mutationRevision++;
     _syncLine(updated);
     notifyListeners();
 
     await _persistLocal();
-    try {
-      if (await AuthStorage.instance.isLoggedIn()) {
-        await _service.updateQuantity(
-          productId: existing.productId,
-          quantity: quantity,
-        );
-        await _refreshFromApi();
-      }
-    } catch (_) {}
+    if (!await AuthStorage.instance.isLoggedIn()) return;
+
+    await _syncQuantityForProduct(existing.productId, quantity);
   }
 
   Future<void> incrementQuantity(String id) async {
@@ -233,6 +225,9 @@ class TarzCartController extends ChangeNotifier {
     if (index < 0) return;
     final productId = _items[index].productId;
 
+    _pendingQuantities.remove(productId);
+    _mutationRevision++;
+    final rev = _mutationRevision;
     _items.removeAt(index);
     _serverTotals = null;
     _dropLine(id);
@@ -240,15 +235,33 @@ class TarzCartController extends ChangeNotifier {
     notifyListeners();
 
     await _persistLocal();
-    try {
-      if (await AuthStorage.instance.isLoggedIn()) {
+    if (!await AuthStorage.instance.isLoggedIn()) return;
+
+    await _enqueueProductOp(productId, () async {
+      try {
         await _service.removeProduct(productId);
-        await _refreshFromApi();
+      } on ApiException catch (e) {
+        if (e.statusCode != 404) {
+          try {
+            await _refreshFromApi();
+          } catch (_) {}
+          rethrow;
+        }
+      } catch (_) {
+        try {
+          await _refreshFromApi();
+        } catch (_) {}
+        rethrow;
       }
-    } catch (_) {}
+      if (!_pendingQuantities.containsKey(productId)) {
+        await _refreshFromApiIfCurrent(rev);
+      }
+    });
   }
 
   Future<void> clear() async {
+    _pendingQuantities.clear();
+    _mutationRevision++;
     _items.clear();
     _serverTotals = null;
     for (final id in _lineNotifiers.keys.toList()) {
@@ -375,18 +388,90 @@ class TarzCartController extends ChangeNotifier {
 
   Future<void> _persistLocal() => _storage.save(_items);
 
-  Future<void> _syncAdd(String productId) async {
+  Future<void> _syncAdd(String productId, int rev) async {
     try {
       if (await AuthStorage.instance.isLoggedIn()) {
-        await _service.addProduct(productId: productId);
-        await _refreshFromApi();
+        await _enqueueProductOp(productId, () async {
+          await _service.addProduct(productId: productId);
+          if (!_pendingQuantities.containsKey(productId)) {
+            await _refreshFromApiIfCurrent(rev);
+          }
+        });
       }
     } catch (_) {}
+  }
+
+  Future<void> _syncQuantityForProduct(String productId, int quantity) {
+    _pendingQuantities[productId] = quantity;
+    final existing = _productSyncFutures[productId];
+    if (existing != null) return existing;
+
+    final future = _enqueueProductOp(
+      productId,
+      () => _drainPendingQuantity(productId),
+    );
+    _productSyncFutures[productId] = future;
+    future.whenComplete(() {
+      if (identical(_productSyncFutures[productId], future)) {
+        _productSyncFutures.remove(productId);
+      }
+    });
+    return future;
+  }
+
+  Future<void> _drainPendingQuantity(String productId) async {
+    try {
+      while (_pendingQuantities.containsKey(productId)) {
+        final targetQty = _pendingQuantities.remove(productId)!;
+        final syncRev = _mutationRevision;
+        await _service.updateQuantity(
+          productId: productId,
+          quantity: targetQty,
+        );
+        if (_pendingQuantities.containsKey(productId)) {
+          continue;
+        }
+        await _refreshFromApiIfCurrent(syncRev);
+      }
+    } catch (_) {
+      _pendingQuantities.remove(productId);
+      try {
+        await _refreshFromApi();
+      } catch (_) {}
+      rethrow;
+    }
+  }
+
+  Future<void> _enqueueProductOp(
+    String productId,
+    Future<void> Function() op,
+  ) {
+    final prev = _productOpTail[productId];
+    final next = (prev ?? Future<void>.value())
+        .catchError((_) {})
+        .then((_) => op());
+    _productOpTail[productId] = next;
+    next.whenComplete(() {
+      if (identical(_productOpTail[productId], next)) {
+        _productOpTail.remove(productId);
+      }
+    });
+    return next;
+  }
+
+  Future<void> _refreshFromApiIfCurrent(int rev) async {
+    final remote = await _service.fetchCart();
+    if (remote == null || rev != _mutationRevision) return;
+    await _applyRemote(remote);
   }
 
   Future<void> _refreshFromApi() async {
     final remote = await _service.fetchCart();
     if (remote == null) return;
+    await _applyRemote(remote);
+  }
+
+  Future<void> _applyRemote(CartFetchResult remote) async {
     _items
       ..clear()
       ..addAll(remote.items);
@@ -399,6 +484,10 @@ class TarzCartController extends ChangeNotifier {
 
   @visibleForTesting
   void resetForTest() {
+    _pendingQuantities.clear();
+    _productSyncFutures.clear();
+    _productOpTail.clear();
+    _mutationRevision = 0;
     _items.clear();
     _serverTotals = null;
     for (final id in _lineNotifiers.keys.toList()) {

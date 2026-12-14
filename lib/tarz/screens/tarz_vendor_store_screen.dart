@@ -800,9 +800,8 @@ class _AboutTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final description = vendor.description?.trim();
     final phone = vendor.phone?.trim();
-    final address = vendor.address?.trim();
     final hours = vendor.openHours?.trim();
-    final stores = vendor.storeAddresses;
+    final branches = vendor.branches;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -831,13 +830,22 @@ class _AboutTab extends StatelessWidget {
           _AboutRow(icon: Icons.access_time_rounded, text: hours),
         if (phone != null && phone.isNotEmpty)
           _AboutRow(icon: Icons.phone_outlined, text: phone),
-        if (address != null && address.isNotEmpty)
-          _AboutRow(icon: Icons.location_on_outlined, text: address),
-        if (stores.isNotEmpty)
-          _AboutRow(
-            icon: Icons.storefront_outlined,
-            text: stores.map((e) => '• $e').join('\n'),
+        if (branches.isNotEmpty) ...[
+          const Text(
+            'Filiallar',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: TarzColors.ink,
+            ),
           ),
+          const SizedBox(height: 10),
+          for (final branch in branches)
+            _AboutRow(
+              icon: Icons.location_on_outlined,
+              text: '${branch.name}\n${branch.address}',
+            ),
+        ],
         if (vendor.deliveryAvailable != null) ...[
           const SizedBox(height: 4),
           _AboutRow(

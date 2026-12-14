@@ -5,18 +5,11 @@ import '../../models/tarz_order.dart';
 import '../../theme/tarz_colors.dart';
 import '../../theme/tarz_spacing.dart';
 
-// ---------------------------------------------------------------------------
-// ORDER TRACKING STATUS — demo model
-// ---------------------------------------------------------------------------
-
 /// Tracking status stages for the progress bar.
-///
-/// **API migration:** Replace [OrderTrackingStatus.demoStage] with the real
-/// value returned by the backend order-status endpoint.
 enum OrderTrackingStatus {
   preparing,
   ready,
-  delivering;
+  delivered;
 
   String get labelAz {
     switch (this) {
@@ -24,8 +17,8 @@ enum OrderTrackingStatus {
         return 'Hazırlanır';
       case OrderTrackingStatus.ready:
         return 'Hazırdır';
-      case OrderTrackingStatus.delivering:
-        return 'Çatdırılır';
+      case OrderTrackingStatus.delivered:
+        return 'Çatdırılıb';
     }
   }
 
@@ -35,16 +28,23 @@ enum OrderTrackingStatus {
         return Icons.inventory_2_outlined;
       case OrderTrackingStatus.ready:
         return Icons.check_circle_outline_rounded;
-      case OrderTrackingStatus.delivering:
+      case OrderTrackingStatus.delivered:
         return Icons.local_shipping_outlined;
     }
   }
 
-  /// Static demo value displayed in the bottom sheet.
-  ///
-  /// **API migration point:** When the backend status API is ready, replace
-  /// this constant with the value parsed from the API response.
-  static const OrderTrackingStatus demoStage = OrderTrackingStatus.ready;
+  static OrderTrackingStatus? fromOrder(TarzOrderStatus status) {
+    switch (status) {
+      case TarzOrderStatus.preparing:
+        return OrderTrackingStatus.preparing;
+      case TarzOrderStatus.ready:
+        return OrderTrackingStatus.ready;
+      case TarzOrderStatus.delivered:
+        return OrderTrackingStatus.delivered;
+      case TarzOrderStatus.cancelled:
+        return null;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -72,14 +72,20 @@ class _StatusInfo {
               'Məhsullarınız paketlənib, kuryerə təhvil verilməyə hazırdır.',
           icon: Icons.inventory_2_rounded,
         );
-      case OrderTrackingStatus.delivering:
+      case OrderTrackingStatus.delivered:
         return const _StatusInfo(
-          title: 'Sifarişiniz yoldadır',
-          description: 'Kuryeriniz məhsullarınızı çatdırır.',
+          title: 'Sifarişiniz çatdırılıb',
+          description: 'Məhsullarınız ünvana çatdırılıb.',
           icon: Icons.local_shipping_outlined,
         );
     }
   }
+
+  static const cancelled = _StatusInfo(
+    title: 'Sifariş ləğv edilib',
+    description: 'Bu sifariş ləğv olunub.',
+    icon: Icons.cancel_outlined,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -112,10 +118,8 @@ class OrderTrackingBottomSheet extends StatelessWidget {
 
   final TarzOrder order;
 
-  // ── demo status ──────────────────────────────────────────────────────────
-  /// **API migration point:** Replace this with the real status from the
-  /// backend when the order-status endpoint is available.
-  OrderTrackingStatus get _trackingStage => OrderTrackingStatus.demoStage;
+  OrderTrackingStatus? get _trackingStage =>
+      OrderTrackingStatus.fromOrder(order.status);
 
   // ── helpers ──────────────────────────────────────────────────────────────
   String _formatDate(DateTime dt) {
@@ -128,7 +132,9 @@ class OrderTrackingBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stage = _trackingStage;
-    final info = _StatusInfo.forStage(stage);
+    final info = stage == null
+        ? _StatusInfo.cancelled
+        : _StatusInfo.forStage(stage);
     final bottomPad = MediaQuery.of(context).viewPadding.bottom;
 
     return Container(
@@ -157,10 +163,10 @@ class OrderTrackingBottomSheet extends StatelessWidget {
 
                   const SizedBox(height: 28),
 
-                  // progress bar
-                  _ProgressBar(activeStage: stage),
-
-                  const SizedBox(height: 28),
+                  if (stage != null) ...[
+                    _ProgressBar(activeStage: stage),
+                    const SizedBox(height: 28),
+                  ],
 
                   // status info card
                   _StatusInfoCard(info: info),
@@ -288,6 +294,7 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeIdx = activeStage.index;
+    final allDone = activeStage == OrderTrackingStatus.delivered;
     return LayoutBuilder(
       builder: (context, constraints) {
         return Row(
@@ -295,14 +302,15 @@ class _ProgressBar extends StatelessWidget {
             for (int i = 0; i < _stages.length; i++) ...[
               _StepCircle(
                 stage: _stages[i],
-                isCompleted: i < activeIdx,
-                isActive: i == activeIdx,
+                isCompleted: i < activeIdx || allDone,
+                isActive: i == activeIdx && !allDone,
               ),
               if (i < _stages.length - 1)
                 Expanded(
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
                     height: 2.5,
-                    color: i < activeIdx
+                    color: i < activeIdx || allDone
                         ? TarzColors.ink
                         : const Color(0xFFE0E0E0),
                   ),

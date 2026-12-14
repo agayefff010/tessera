@@ -841,9 +841,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final vendor = detail.vendorName?.trim();
     final vendorSlug = detail.vendorSlug?.trim();
     final delivery = detail.vendorDeliveryAvailable;
-    final address = detail.vendorAddress?.trim();
     final hours = detail.vendorOpenHours?.trim();
-    final stores = detail.vendorStoreAddresses;
+    final branches = detail.vendorBranches;
 
     final deliveryLabel = delivery == null
         ? 'Çatdırılma məlumatı qeyd olunmayıb'
@@ -931,20 +930,21 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
                 ],
-                if (address != null && address.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'Ünvan: $address',
+                if (branches.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Filiallar',
                     style: TextStyle(
-                      fontSize: 13,
-                      color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: TarzColors.ink,
                     ),
                   ),
-                ],
-                if (stores.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
-                    'Mağaza ünvanları:\n${stores.map((e) => '• $e').join('\n')}',
+                    branches
+                        .map((e) => '• ${e.name}: ${e.address}')
+                        .join('\n'),
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.45,

@@ -1,6 +1,7 @@
 import '../../config/api_config.dart';
 import '../../services/api_client.dart';
 import '../../services/api_exception.dart';
+import '../../services/auth_storage.dart';
 import '../models/tarz_store_preview.dart';
 import '../models/tarz_vendor.dart';
 
@@ -27,8 +28,59 @@ class VendorRepository {
     return vendor;
   }
 
-  /// Publika açıq vendor siyahısı yoxdur — məhsullardan unikal mağazalar.
+  /// `GET /vendors/:id` — auth tələb olunur.
+  Future<TarzVendor> fetchById(String id) async {
+    final trimmed = id.trim();
+    if (trimmed.isEmpty) {
+      throw const ApiException('Mağaza tapılmadı');
+    }
+    final token = await AuthStorage.instance.getToken();
+    if (token == null || token.isEmpty) {
+      throw const ApiException('Daxil olmalısınız');
+    }
+    final body = await _client.get(
+      '${ApiConfig.vendorsPath}/$trimmed',
+      bearerToken: token,
+    );
+    final vendor = _fromResponse(body);
+    if (vendor == null) {
+      throw const ApiException('Mağaza tapılmadı');
+    }
+    return vendor;
+  }
+
+  /// `GET /vendors/public` — mağaza + filial ünvanları.
+  Future<List<TarzVendor>> fetchPublicVendors() async {
+    final body = await _client.get(ApiConfig.vendorsPublicPath);
+    return _listFromResponse(body);
+  }
+
+  /// `GET /vendors/public` — ana səhifə mağaza kartları.
   Future<List<TarzStorePreview>> fetchStorePreviews({int limit = 12}) async {
+    try {
+      final vendors = await fetchPublicVendors();
+      if (vendors.isNotEmpty) {
+        return vendors
+            .map(
+              (v) => TarzStorePreview(
+                id: v.id,
+                name: v.name,
+                slug: v.slug,
+                logoUrl: v.profileImageUrl,
+              ),
+            )
+            .take(limit)
+            .toList();
+      }
+    } catch (_) {
+      // Məhsullardan unikal mağazalar — ehtiyat.
+    }
+    return _storePreviewsFromProducts(limit: limit);
+  }
+
+  Future<List<TarzStorePreview>> _storePreviewsFromProducts({
+    required int limit,
+  }) async {
     final byId = <String, TarzStorePreview>{};
 
     for (var page = 1; page <= 5 && byId.length < limit * 2; page++) {
@@ -94,6 +146,7 @@ class VendorRepository {
       name: name,
       slug: slug,
       profileImageUrl: _nonEmpty(json['profileImage'] ?? json['logo']),
+      coverImageUrl: _nonEmpty(json['coverImage']),
       description: _nonEmpty(json['description']),
       address: _nonEmpty(json['address']),
       openHours: _nonEmpty(json['openHours']),
@@ -102,6 +155,18 @@ class VendorRepository {
       deliveryAvailable: delivery is bool ? delivery : null,
       companyName: _nonEmpty(json['companyName']),
     );
+  }
+
+  static List<TarzVendor> _listFromResponse(Map<String, dynamic> body) {
+    final raw = body['data'];
+    if (raw is! List) return const [];
+    final vendors = <TarzVendor>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final vendor = _fromResponse({'data': Map<String, dynamic>.from(item)});
+      if (vendor != null) vendors.add(vendor);
+    }
+    return vendors;
   }
 
   static String? _nonEmpty(dynamic value) {

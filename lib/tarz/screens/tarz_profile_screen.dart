@@ -344,11 +344,11 @@ class _TarzProfileScreenState extends State<TarzProfileScreen> {
                               () => Navigator.of(context)
                                   .pushNamed(AppRoutes.notifications),
                         ),
-                        _ProfileMenuItem(
-                          icon: Icons.language_rounded,
-                          title: 'Dil — Azərbaycan',
-                          onTap: () => _toast('Dil seçimi'),
-                        ),
+                        //_ProfileMenuItem(
+                          //icon: Icons.language_rounded,
+                          //title: 'Dil — Azərbaycan',
+                          //onTap: () => _toast('Dil seçimi'),
+                        //),
                         _ProfileMenuItem(
                           icon: Icons.help_outline_rounded,
                           title: 'Kömək',

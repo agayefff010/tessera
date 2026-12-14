@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'tarz_product_preview.dart';
+import 'tarz_vendor.dart';
 
 @immutable
 class TarzProductSizeOption {
@@ -93,6 +94,16 @@ class TarzProductDetail {
           s.size == size &&
           s.inStock &&
           (color == null || color.isEmpty || s.color == color),
+    );
+  }
+
+  List<TarzVendorBranch> get vendorBranches {
+    final name = vendorName?.trim();
+    if (name == null || name.isEmpty) return const [];
+    return TarzVendorBranch.fromVendor(
+      vendorName: name,
+      address: vendorAddress,
+      storeAddresses: vendorStoreAddresses,
     );
   }
 

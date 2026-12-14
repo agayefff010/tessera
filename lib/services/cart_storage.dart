@@ -34,7 +34,7 @@ class CartStorage {
       return decoded
           .whereType<Map<String, dynamic>>()
           .map(CartMapper.itemFromJson)
-          .where((i) => i.productId.isNotEmpty)
+          .where((i) => i.productId.isNotEmpty && i.productId != 'cart_1')
           .toList();
     } catch (_) {
       return const [];

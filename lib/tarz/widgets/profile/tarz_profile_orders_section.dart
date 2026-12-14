@@ -110,27 +110,28 @@ class _OrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '#${order.displayId}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: TarzColors.ink,
+    return InkWell(
+      onTap: () => showOrderTrackingSheet(context, order),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '#${order.displayId}',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: TarzColors.ink,
+                    ),
                   ),
                 ),
-              ),
-              GestureDetector(
-                onTap: () => showOrderTrackingSheet(context, order),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: _statusColor(order.status).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -144,34 +145,34 @@ class _OrderTile extends StatelessWidget {
                     ),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              order.itemCount > 0
+                  ? '${order.itemCount} məhsul · ${TarzPriceUtils.formatManatSpaced(order.totalManat)}'
+                  : TarzPriceUtils.formatManatSpaced(order.totalManat),
+              style: TextStyle(
+                fontSize: 13,
+                color: TarzColors.inkMuted.withValues(alpha: 0.9),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            order.itemCount > 0
-                ? '${order.itemCount} məhsul · ${TarzPriceUtils.formatManatSpaced(order.totalManat)}'
-                : TarzPriceUtils.formatManatSpaced(order.totalManat),
-            style: TextStyle(
-              fontSize: 13,
-              color: TarzColors.inkMuted.withValues(alpha: 0.9),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            [
-              order.deliveryMethod.labelAz,
-              if (order.paymentStatus != null &&
-                  order.paymentStatus!.trim().isNotEmpty)
-                _paymentLabel(order.paymentStatus!.trim()),
-              _formatDate(order.createdAt),
-            ].join(' · '),
-            style: TextStyle(
-              fontSize: 12,
-              color: TarzColors.inkMuted.withValues(alpha: 0.75),
+            const SizedBox(height: 4),
+            Text(
+              [
+                order.deliveryMethod.labelAz,
+                if (order.paymentStatus != null &&
+                    order.paymentStatus!.trim().isNotEmpty)
+                  _paymentLabel(order.paymentStatus!.trim()),
+                _formatDate(order.createdAt),
+              ].join(' · '),
+              style: TextStyle(
+                fontSize: 12,
+                color: TarzColors.inkMuted.withValues(alpha: 0.75),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

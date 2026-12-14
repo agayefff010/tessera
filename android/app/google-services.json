@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "713752539408",
+    "project_id": "tesseralog-d6501",
+    "storage_bucket": "tesseralog-d6501.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:713752539408:android:2412ca25ddfc7194bdb595",
+        "android_client_info": {
+          "package_name": "az.tessera.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfhYbIyDaMmpr0HP36sV-mCJzn7SdkDa8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:713752539408:android:aecb64e554a024fabdb595",
+        "android_client_info": {
+          "package_name": "com.example.tessera"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfhYbIyDaMmpr0HP36sV-mCJzn7SdkDa8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

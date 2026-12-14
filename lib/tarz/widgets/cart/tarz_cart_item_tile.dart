@@ -12,11 +12,15 @@ class TarzCartItemTile extends StatelessWidget {
     required this.item,
     this.onFavorite,
     this.onRemove,
+    this.onIncrement,
+    this.onDecrement,
   });
 
   final TarzCartItem item;
   final VoidCallback? onFavorite;
   final VoidCallback? onRemove;
+  final VoidCallback? onIncrement;
+  final VoidCallback? onDecrement;
 
   static const double _imageWidth = 96;
   static const double _imageHeight = 118;
@@ -42,15 +46,17 @@ class TarzCartItemTile extends StatelessWidget {
                     cacheHeight: TarzImageCache.px(context, _imageHeight),
                     errorBuilder: (_, __, ___) => _imagePlaceholder(),
                   )
-                : Image.asset(
-                    item.imageAsset,
-                    width: _imageWidth,
-                    height: _imageHeight,
-                    fit: BoxFit.cover,
-                    cacheWidth: TarzImageCache.px(context, _imageWidth),
-                    cacheHeight: TarzImageCache.px(context, _imageHeight),
-                    errorBuilder: (_, __, ___) => _imagePlaceholder(),
-                  ),
+                : item.imageAsset.isNotEmpty
+                    ? Image.asset(
+                        item.imageAsset,
+                        width: _imageWidth,
+                        height: _imageHeight,
+                        fit: BoxFit.cover,
+                        cacheWidth: TarzImageCache.px(context, _imageWidth),
+                        cacheHeight: TarzImageCache.px(context, _imageHeight),
+                        errorBuilder: (_, __, ___) => _imagePlaceholder(),
+                      )
+                    : _imagePlaceholder(),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -150,7 +156,82 @@ class TarzCartItemTile extends StatelessWidget {
           icon: Icons.delete_outline_rounded,
           onTap: onRemove,
         ),
+        const Spacer(),
+        _quantityStepper(),
       ],
+    );
+  }
+
+  Widget _quantityStepper() {
+    final canDecrement = item.quantity > 1 && onDecrement != null;
+    final canIncrement = onIncrement != null;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F7F5),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: TarzColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _stepperButton(
+            icon: Icons.remove_rounded,
+            enabled: canDecrement,
+            semanticLabel: 'Sayını azalt',
+            onTap: canDecrement ? onDecrement : null,
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 26),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                '${item.quantity}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: TarzColors.ink,
+                ),
+              ),
+            ),
+          ),
+          _stepperButton(
+            icon: Icons.add_rounded,
+            enabled: canIncrement,
+            semanticLabel: 'Sayını artır',
+            onTap: canIncrement ? onIncrement : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stepperButton({
+    required IconData icon,
+    required bool enabled,
+    required String semanticLabel,
+    VoidCallback? onTap,
+  }) {
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: semanticLabel,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: SizedBox(
+          width: 30,
+          height: 30,
+          child: Icon(
+            icon,
+            size: 16,
+            color: enabled
+                ? TarzColors.ink
+                : TarzColors.inkMuted.withValues(alpha: 0.35),
+          ),
+        ),
+      ),
     );
   }
 

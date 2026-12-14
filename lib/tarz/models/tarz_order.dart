@@ -55,14 +55,25 @@ extension TarzOrderStatusX on TarzOrderStatus {
 
   static TarzOrderStatus fromApi(String? raw) {
     final v = raw?.toLowerCase().trim() ?? '';
-    if (v.contains('ready') || v.contains('hazir')) {
-      return TarzOrderStatus.ready;
-    }
-    if (v.contains('deliver') || v.contains('catdir') || v.contains('complete')) {
-      return TarzOrderStatus.delivered;
-    }
     if (v.contains('cancel') || v.contains('legv')) {
       return TarzOrderStatus.cancelled;
+    }
+    if (v.contains('deliver') ||
+        v.contains('catdir') ||
+        v.contains('complete')) {
+      return TarzOrderStatus.delivered;
+    }
+    if (v.contains('process') ||
+        v.contains('pending') ||
+        v.contains('prepar') ||
+        v.contains('hazırlan') ||
+        v.contains('hazirlan')) {
+      return TarzOrderStatus.preparing;
+    }
+    if (v.contains('ready') ||
+        v.contains('hazırdır') ||
+        v.contains('hazirdir')) {
+      return TarzOrderStatus.ready;
     }
     return TarzOrderStatus.preparing;
   }

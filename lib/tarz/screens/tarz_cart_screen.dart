@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../routes/app_routes.dart';
+import '../../services/api_exception.dart';
 import '../../services/auth_service.dart';
 import '../../services/order_service.dart';
 import '../cart/tarz_cart_controller.dart';
+import '../data/vendor_repository.dart';
 import '../models/tarz_cart_item.dart';
 import '../models/tarz_order.dart';
 import '../models/tarz_product_preview.dart';
+import '../models/tarz_vendor.dart';
 import '../orders/tarz_orders_controller.dart';
 import '../screens/epoint_payment_screen.dart';
 import '../wishlist/tarz_wishlist_controller.dart';
@@ -57,6 +60,18 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
 
   void _toast(String message) => TarzFlashMessage.show(context, message);
 
+  Future<void> _updateItemQuantity(
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+    } on ApiException catch (e) {
+      if (mounted) _toast(e.message);
+    } catch (_) {
+      if (mounted) _toast('Səbət yenilənə bilmədi');
+    }
+  }
+
   void _goHome() {
     Navigator.of(context).pushNamedAndRemoveUntil(
       AppRoutes.home,
@@ -75,6 +90,61 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
       originalPriceLabel: item.originalPriceLabel,
       badgeLabel: item.badgeLabel,
     );
+  }
+
+  List<TarzVendorBranch> _pickupBranches() {
+    final seen = <String>{};
+    final branches = <TarzVendorBranch>[];
+    for (final item in _cart.items) {
+      final name = item.vendor?.trim();
+      if (name == null || name.isEmpty) continue;
+      for (final branch in TarzVendorBranch.fromVendor(
+        vendorName: name,
+        address: item.vendorAddress,
+        storeAddresses: item.vendorStoreAddresses,
+      )) {
+        if (seen.add(branch.address)) {
+          branches.add(branch);
+        }
+      }
+    }
+    return branches;
+  }
+
+  bool _cartDeliveryAvailable() {
+    final flags = _cart.items
+        .map((e) => e.vendorDeliveryAvailable)
+        .whereType<bool>()
+        .toList();
+    if (flags.isEmpty) return true;
+    return flags.any((v) => v);
+  }
+
+  Future<List<TarzVendorBranch>> _loadPickupBranchesFromVendors() async {
+    final names = _cart.items
+        .map((e) => e.vendor?.trim())
+        .whereType<String>()
+        .where((n) => n.isNotEmpty)
+        .toSet();
+    if (names.isEmpty) return const [];
+
+    final repo = VendorRepository();
+    try {
+      final vendors = await repo.fetchPublicVendors();
+      final seen = <String>{};
+      final branches = <TarzVendorBranch>[];
+      for (final vendor in vendors) {
+        if (!names.contains(vendor.name)) continue;
+        for (final branch in vendor.branches) {
+          if (seen.add(branch.address)) branches.add(branch);
+        }
+      }
+      return branches;
+    } catch (_) {
+      return const [];
+    } finally {
+      repo.dispose();
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -106,10 +176,17 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
     // Çatdırılma məlumatlarını topla.
     final user = await _authService.getCachedUser();
     if (!mounted) return;
+    var branches = _pickupBranches();
+    if (branches.isEmpty) {
+      branches = await _loadPickupBranchesFromVendors();
+      if (!mounted) return;
+    }
     final request = await showTarzCheckoutSheet(
       context,
       initialPhone: user?.phone,
       isGiftWrapped: _giftWrapSelected,
+      pickupBranches: branches,
+      deliveryAvailable: _cartDeliveryAvailable(),
     );
     if (request == null || !mounted) return;
 
@@ -142,6 +219,7 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
         pickupBranch: request.deliveryMethod == TarzDeliveryMethod.pickup
             ? request.pickupBranch
             : null,
+        phone: request.phone,
         isGiftWrapped: request.isGiftWrapped,
         clientOrigin: kEpointClientOrigin,
       );
@@ -332,9 +410,21 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
                       _toast('Favorilərə köçürüldü');
                     },
                     onRemove: (item) async {
-                      await _cart.removeItem(item.id);
-                      _toast('Məhsul silindi');
+                      try {
+                        await _cart.removeItem(item.id);
+                        if (mounted) _toast('Məhsul silindi');
+                      } on ApiException catch (e) {
+                        if (mounted) _toast(e.message);
+                      } catch (_) {
+                        if (mounted) _toast('Məhsul silinə bilmədi');
+                      }
                     },
+                    onIncrement: (item) => _updateItemQuantity(
+                      () => _cart.incrementQuantity(item.id),
+                    ),
+                    onDecrement: (item) => _updateItemQuantity(
+                      () => _cart.decrementQuantity(item.id),
+                    ),
                   );
                 },
               ),
@@ -413,6 +503,8 @@ class _CartFilledBody extends StatelessWidget {
     required this.onApplyPromo,
     required this.onFavorite,
     required this.onRemove,
+    required this.onIncrement,
+    required this.onDecrement,
   });
 
   final TarzCartController cart;
@@ -423,6 +515,8 @@ class _CartFilledBody extends StatelessWidget {
   final VoidCallback onApplyPromo;
   final Future<void> Function(TarzCartItem item) onFavorite;
   final Future<void> Function(TarzCartItem item) onRemove;
+  final Future<void> Function(TarzCartItem item) onIncrement;
+  final Future<void> Function(TarzCartItem item) onDecrement;
 
   @override
   Widget build(BuildContext context) {
@@ -447,6 +541,9 @@ class _CartFilledBody extends StatelessWidget {
                     item: item,
                     onFavorite: () => onFavorite(item),
                     onRemove: () => onRemove(item),
+                    onIncrement: () => onIncrement(item),
+                    onDecrement:
+                        item.quantity > 1 ? () => onDecrement(item) : null,
                   );
                 },
               ),

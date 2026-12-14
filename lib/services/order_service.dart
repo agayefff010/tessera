@@ -52,6 +52,7 @@ class OrderService {
     required String deliveryType,
     Map<String, String>? shippingAddress,
     String? pickupBranch,
+    String? phone,
     required bool isGiftWrapped,
     required String clientOrigin,
   }) async {
@@ -68,6 +69,10 @@ class OrderService {
     }
     if (deliveryType == 'PICKUP' && pickupBranch != null) {
       body['pickupBranch'] = pickupBranch;
+    }
+    final phoneTrimmed = phone?.trim();
+    if (phoneTrimmed != null && phoneTrimmed.isNotEmpty) {
+      body['phone'] = phoneTrimmed;
     }
 
     final result = await _client.post(

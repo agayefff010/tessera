@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/tarz_order.dart';
+import '../../models/tarz_vendor.dart';
 import '../../theme/tarz_colors.dart';
 
 enum TarzAuthPromptAction { login, register }
@@ -52,6 +53,8 @@ Future<TarzCheckoutRequest?> showTarzCheckoutSheet(
   BuildContext context, {
   String? initialPhone,
   bool isGiftWrapped = false,
+  List<TarzVendorBranch> pickupBranches = const [],
+  bool deliveryAvailable = true,
 }) {
   return showModalBottomSheet<TarzCheckoutRequest>(
     context: context,
@@ -63,6 +66,8 @@ Future<TarzCheckoutRequest?> showTarzCheckoutSheet(
     builder: (context) => _TarzCheckoutSheet(
       initialPhone: initialPhone,
       isGiftWrapped: isGiftWrapped,
+      pickupBranches: pickupBranches,
+      deliveryAvailable: deliveryAvailable,
     ),
   );
 }
@@ -71,17 +76,22 @@ class _TarzCheckoutSheet extends StatefulWidget {
   const _TarzCheckoutSheet({
     this.initialPhone,
     this.isGiftWrapped = false,
+    this.pickupBranches = const [],
+    this.deliveryAvailable = true,
   });
 
   final String? initialPhone;
   final bool isGiftWrapped;
+  final List<TarzVendorBranch> pickupBranches;
+  final bool deliveryAvailable;
 
   @override
   State<_TarzCheckoutSheet> createState() => _TarzCheckoutSheetState();
 }
 
 class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
-  TarzDeliveryMethod _method = TarzDeliveryMethod.pickup;
+  late TarzDeliveryMethod _method;
+  String? _pickupAddress;
   final _address = TextEditingController();
   final _city = TextEditingController();
   final _postal = TextEditingController();
@@ -90,6 +100,13 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
   @override
   void initState() {
     super.initState();
+    _method = widget.deliveryAvailable
+        ? TarzDeliveryMethod.pickup
+        : TarzDeliveryMethod.pickup;
+    final branches = widget.pickupBranches;
+    if (branches.isNotEmpty) {
+      _pickupAddress = branches.first.address;
+    }
     if (widget.initialPhone != null && widget.initialPhone!.isNotEmpty) {
       _phone.text = widget.initialPhone!;
     }
@@ -134,11 +151,21 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
       return;
     }
 
-    // Pickup — mağaza adı sabit (branch API yoxdur, aşağıdakı gap-a bax).
+    final phone = _phone.text.trim();
+    if (phone.isEmpty) {
+      _showError('Telefon nömrəsini daxil edin');
+      return;
+    }
+    final branch = _pickupAddress?.trim();
+    if (branch == null || branch.isEmpty) {
+      _showError('Götürmə filiali seçin');
+      return;
+    }
     Navigator.of(context).pop(
       TarzCheckoutRequest(
         deliveryMethod: TarzDeliveryMethod.pickup,
-        pickupBranch: 'Tessera Nizami',
+        pickupBranch: branch,
+        phone: phone,
         isGiftWrapped: widget.isGiftWrapped,
       ),
     );
@@ -163,7 +190,8 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
           20,
           20 + MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Column(
+        child: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -202,12 +230,58 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
               onTap: () => setState(() => _method = TarzDeliveryMethod.pickup),
             ),
             const SizedBox(height: 10),
-            _DeliveryOption(
-              title: TarzDeliveryMethod.delivery.labelAz,
-              subtitle: 'Ünvana çatdırılma',
-              selected: _method == TarzDeliveryMethod.delivery,
-              onTap: () => setState(() => _method = TarzDeliveryMethod.delivery),
-            ),
+            if (widget.deliveryAvailable)
+              _DeliveryOption(
+                title: TarzDeliveryMethod.delivery.labelAz,
+                subtitle: 'Ünvana çatdırılma',
+                selected: _method == TarzDeliveryMethod.delivery,
+                onTap: () =>
+                    setState(() => _method = TarzDeliveryMethod.delivery),
+              ),
+            if (_method == TarzDeliveryMethod.pickup) ...[
+              const SizedBox(height: 16),
+              if (widget.pickupBranches.isEmpty)
+                Text(
+                  'Bu səbətdə götürmə filiali tapılmadı',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                  ),
+                )
+              else ...[
+                const Text(
+                  'Filial seçin',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: TarzColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final branch in widget.pickupBranches) ...[
+                  _DeliveryOption(
+                    title: branch.name,
+                    subtitle: branch.address,
+                    selected: _pickupAddress == branch.address,
+                    onTap: () =>
+                        setState(() => _pickupAddress = branch.address),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ],
+              const SizedBox(height: 8),
+              TextField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                decoration: const InputDecoration(
+                  labelText: 'Telefon *',
+                  hintText: '+994 XX XXX XX XX',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
             if (_method == TarzDeliveryMethod.delivery) ...[
               const SizedBox(height: 16),
               TextField(
@@ -270,6 +344,7 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

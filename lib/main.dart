@@ -1,12 +1,27 @@
-import 'package:flutter/material.dart';
 
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import 'firebase_options.dart';
+import 'services/notification_service.dart';
 import 'bootstrap/app_bootstrap.dart';
 import 'routes/app_routes.dart';
 import 'screens/splash_video_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Firebase-i başladırıq
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // Bildiriş sistemini başladırıq
+  await NotificationService.initialize();
+
+  // Mövcud bootstrap
   AppBootstrap.instance.start();
+
   runApp(const MyApp());
 }
 
@@ -16,6 +31,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] MyApp');
+
     return MaterialApp(
       title: 'Tessera',
       theme: ThemeData(
@@ -24,7 +40,6 @@ class MyApp extends StatelessWidget {
       ),
       onGenerateRoute: AppRoutes.generateRoute,
       home: const SplashVideoPage(),
-      //home: const HomeScreen(),
       debugShowCheckedModeBanner: false,
     );
   }
