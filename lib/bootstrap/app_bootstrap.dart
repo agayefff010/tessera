@@ -33,14 +33,19 @@ class AppBootstrap {
   }
 
   Future<void> _runStartup() async {
-    await Future.wait([
+    final tasks = <Future<void>>[
       _warmAuth(),
       CategoryRepository.instance.warmCache(),
       TarzWishlistController.instance.ensureLoaded(),
       TarzCartController.instance.ensureLoaded(),
       TarzOrdersController.instance.ensureLoaded(),
       _preloadHome(),
-    ]);
+    ].map((task) => task.catchError((_) {}));
+
+    await Future.wait<void>(tasks).timeout(
+      const Duration(seconds: 8),
+      onTimeout: () => const <void>[],
+    );
   }
 
   Future<void> _warmAuth() async {

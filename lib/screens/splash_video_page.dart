@@ -19,6 +19,7 @@ class _SplashVideoPageState extends State<SplashVideoPage> {
   static const _videoAsset = 'assets/videos/Tessplash.mp4';
 
   VideoPlayerController? _controller;
+  _VideoCompleter? _videoCompleter;
   bool _hasNavigated = false;
 
   @override
@@ -29,28 +30,38 @@ class _SplashVideoPageState extends State<SplashVideoPage> {
   }
 
   Future<void> _initVideo() async {
-    final controller = VideoPlayerController.asset(_videoAsset);
+    final controller = VideoPlayerController.asset(
+      _videoAsset,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
     _controller = controller;
 
     try {
-      await controller.initialize();
+      await controller.initialize().timeout(const Duration(seconds: 5));
       if (!mounted) {
         await controller.dispose();
         return;
       }
 
-      controller.setLooping(false);
+      await controller.setLooping(false);
       setState(() {});
       await controller.play();
 
+      final duration = controller.value.duration;
+      final waitLimit = duration > Duration.zero
+          ? duration + const Duration(seconds: 2)
+          : const Duration(seconds: 8);
+
       // Wait for BOTH the video to finish AND background init to complete.
       await Future.wait<void>([
-        _videoCompleted(controller),
+        _videoCompleted(controller).timeout(waitLimit, onTimeout: () {}),
         AppBootstrap.instance.ready,
       ]);
 
       _goToHome();
     } catch (_) {
+      _videoCompleter?.dispose();
+      _videoCompleter = null;
       await controller.dispose();
       _controller = null;
       // Even on error, wait for init before navigating.
@@ -59,9 +70,11 @@ class _SplashVideoPageState extends State<SplashVideoPage> {
     }
   }
 
-  /// Completes when the video reaches its end.
+  /// Completes when the video reaches its end or errors out.
   Future<void> _videoCompleted(VideoPlayerController controller) {
+    _videoCompleter?.dispose();
     final completer = _VideoCompleter(controller);
+    _videoCompleter = completer;
     return completer.future;
   }
 
@@ -75,6 +88,8 @@ class _SplashVideoPageState extends State<SplashVideoPage> {
 
   @override
   void dispose() {
+    _videoCompleter?.dispose();
+    _videoCompleter = null;
     final controller = _controller;
     if (controller != null) {
       controller.dispose();
@@ -88,20 +103,23 @@ class _SplashVideoPageState extends State<SplashVideoPage> {
     final controller = _controller;
     final initialized =
         controller != null && controller.value.isInitialized;
+    final size = initialized ? controller.value.size : Size.zero;
 
     return Scaffold(
       backgroundColor: Colors.black,
       body: AbsorbPointer(
         child: initialized
             ? SizedBox.expand(
-                child: FittedBox(
-                  fit: BoxFit.cover,
-                  child: SizedBox(
-                    width: controller.value.size.width,
-                    height: controller.value.size.height,
-                    child: VideoPlayer(controller),
-                  ),
-                ),
+                child: size.width > 0 && size.height > 0
+                    ? FittedBox(
+                        fit: BoxFit.cover,
+                        child: SizedBox(
+                          width: size.width,
+                          height: size.height,
+                          child: VideoPlayer(controller),
+                        ),
+                      )
+                    : VideoPlayer(controller),
               )
             : const ColoredBox(color: Colors.black),
       ),
@@ -122,14 +140,27 @@ class _VideoCompleter {
 
   void _onUpdate() {
     if (_completer.isCompleted) return;
-    if (!_controller.value.isInitialized) return;
+    final value = _controller.value;
+    if (value.hasError) {
+      _controller.removeListener(_onUpdate);
+      _completer.complete();
+      return;
+    }
+    if (!value.isInitialized) return;
 
-    final position = _controller.value.position;
-    final duration = _controller.value.duration;
+    final position = value.position;
+    final duration = value.duration;
     if (duration <= Duration.zero) return;
 
     if (position >= duration - const Duration(milliseconds: 100)) {
       _controller.removeListener(_onUpdate);
+      _completer.complete();
+    }
+  }
+
+  void dispose() {
+    _controller.removeListener(_onUpdate);
+    if (!_completer.isCompleted) {
       _completer.complete();
     }
   }

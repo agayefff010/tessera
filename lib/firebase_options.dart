@@ -64,7 +64,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '713752539408',
     projectId: 'tesseralog-d6501',
     storageBucket: 'tesseralog-d6501.firebasestorage.app',
-    iosBundleId: 'com.example.tessera',
+    iosBundleId: 'az.tessera.app',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -73,7 +73,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '713752539408',
     projectId: 'tesseralog-d6501',
     storageBucket: 'tesseralog-d6501.firebasestorage.app',
-    iosBundleId: 'com.example.tessera',
+    iosBundleId: 'az.tessera.app',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
