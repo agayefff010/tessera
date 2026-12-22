@@ -13,6 +13,7 @@ class TarzCartEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
       child: Column(
@@ -22,23 +23,23 @@ class TarzCartEmptyState extends StatelessWidget {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: const Color(0xFFF5F5F5),
+              color: c.fieldBg,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.shopping_bag_outlined,
               size: 56,
-              color: TarzColors.inkMuted.withValues(alpha: 0.4),
+              color: c.inkMuted.withValues(alpha: 0.45),
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Səbətiniz boşdur',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w600,
-              color: TarzColors.ink,
+              color: c.ink,
             ),
           ),
           const SizedBox(height: 8),
@@ -48,7 +49,7 @@ class TarzCartEmptyState extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
-              color: TarzColors.inkMuted.withValues(alpha: 0.9),
+              color: c.inkMuted.withValues(alpha: 0.9),
             ),
           ),
           const SizedBox(height: 28),
@@ -57,8 +58,8 @@ class TarzCartEmptyState extends StatelessWidget {
             child: FilledButton(
               onPressed: onShop,
               style: FilledButton.styleFrom(
-                backgroundColor: TarzColors.ink,
-                foregroundColor: Colors.white,
+                backgroundColor: c.primaryButtonBg,
+                foregroundColor: c.primaryButtonFg,
                 padding: const EdgeInsets.symmetric(horizontal: 28),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

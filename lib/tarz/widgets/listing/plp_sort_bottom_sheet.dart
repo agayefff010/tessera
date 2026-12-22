@@ -19,14 +19,16 @@ Future<int?> showPlpSortBottomSheet(
   BuildContext context, {
   required int selectedIndex,
 }) {
+  final c = context.tarzColors;
   return showModalBottomSheet<int>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: c.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
+      final sc = context.tarzColors;
       final maxH = MediaQuery.sizeOf(context).height * 0.55;
 
       return SafeArea(
@@ -41,18 +43,18 @@ Future<int?> showPlpSortBottomSheet(
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE0E0E0),
+                    color: sc.border,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Sırala',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
-                  color: TarzColors.ink,
+                  color: sc.ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -62,7 +64,7 @@ Future<int?> showPlpSortBottomSheet(
                   shrinkWrap: true,
                   itemCount: PlpSortOption.options.length,
                   separatorBuilder: (_, __) =>
-                      const Divider(height: 1, color: Color(0xFFF0F0F0)),
+                      Divider(height: 1, color: sc.divider),
                   itemBuilder: (context, i) {
                     final selected = i == selectedIndex;
                     return Material(
@@ -86,15 +88,15 @@ Future<int?> showPlpSortBottomSheet(
                                         ? FontWeight.w600
                                         : FontWeight.w400,
                                     color: selected
-                                        ? TarzColors.ink
-                                        : TarzColors.inkMuted,
+                                        ? sc.ink
+                                        : sc.inkMuted,
                                   ),
                                 ),
                               ),
                               if (selected)
-                                const Icon(
+                                Icon(
                                   Icons.check_rounded,
-                                  color: TarzColors.ink,
+                                  color: sc.ink,
                                   size: 22,
                                 ),
                             ],

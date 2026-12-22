@@ -39,8 +39,6 @@ class ProductDetailsScreen extends StatefulWidget {
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
-  static const Color _fieldBorder = Color(0xFFE0E0E0);
-
   final _productRepo = ProductRepository();
   final _authService = AuthService();
   final _wishlist = TarzWishlistController.instance;
@@ -448,7 +446,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.white,
+        backgroundColor: context.tarzColors.surface,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -511,9 +509,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Widget build(BuildContext context) {
     debugPrint('[rebuild] ProductDetailsScreen');
     if (_loading && _detail == null) {
-      return const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      return Scaffold(
+        backgroundColor: context.tarzColors.pageBg,
+        body: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
       );
     }
 
@@ -521,9 +519,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final preview = detail.preview;
     final description = detail.fullDescription;
     final statusBarH = MediaQuery.paddingOf(context).top;
+    final c = context.tarzColors;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: c.pageBg,
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -620,7 +619,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             final buttonBg =
                 Colors.black.withValues(alpha: 0.38 * (1.0 - t));
             final iconColor =
-                Color.lerp(Colors.white, const Color(0xFF121212), t)!;
+                Color.lerp(Colors.white, c.ink, t)!;
 
             return Stack(
               children: [
@@ -633,12 +632,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ignoring: t < 0.5,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: t),
+                        color: c.pageBg.withValues(alpha: t),
                         border: t > 0.05
                             ? Border(
                                 bottom: BorderSide(
-                                  color: const Color(0xFFEAEAEA)
-                                      .withValues(alpha: t),
+                                  color: c.divider.withValues(alpha: t),
                                   width: 0.8,
                                 ),
                               )
@@ -682,29 +680,30 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
 
   Widget _buildSizeDropdown(List<String> sizes) {
+    final c = context.tarzColors;
     final value = sizes.contains(_selectedSize) ? _selectedSize : null;
 
     return DropdownButtonHideUnderline(
       child: DropdownButton<String>(
         value: value,
         isDense: true,
-        dropdownColor: Colors.white,
+        dropdownColor: c.surface,
         borderRadius: BorderRadius.circular(8),
-        icon: const Padding(
-          padding: EdgeInsets.only(left: 4),
+        icon: Padding(
+          padding: const EdgeInsets.only(left: 4),
           child: Icon(
             Icons.keyboard_arrow_down_rounded,
             size: 18,
-            color: Color(0xFF2D2D2D),
+            color: c.inkSecondary,
           ),
         ),
-        hint: const Text(
+        hint: Text(
           'Ölçü',
           style: TextStyle(
             fontFamily: 'Inter',
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF2D2D2D),
+            color: c.inkSecondary,
             height: 1.15,
           ),
         ),
@@ -712,11 +711,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           return sizes.map<Widget>((String s) {
             return Text(
               'Ölçü ($s)',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF2D2D2D),
+                color: c.inkSecondary,
                 height: 1.15,
               ),
             );
@@ -728,11 +727,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 value: s,
                 child: Text(
                   s,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF2D2D2D),
+                    color: c.inkSecondary,
                   ),
                 ),
               ),
@@ -746,17 +745,18 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   Widget _buildDescription(String text) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: TarzSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Təsvir',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: TarzColors.ink,
+              color: c.ink,
             ),
           ),
           const SizedBox(height: 8),
@@ -765,7 +765,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             style: TextStyle(
               fontSize: 13,
               height: 1.5,
-              color: TarzColors.ink.withValues(alpha: 0.75),
+              color: c.ink.withValues(alpha: 0.78),
             ),
           ),
         ],
@@ -774,6 +774,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   Widget _buildAddToCart() {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: TarzSpacing.md),
       child: SizedBox(
@@ -782,8 +783,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         child: FilledButton(
           onPressed: _addingToCart ? null : _addToCart,
           style: FilledButton.styleFrom(
-            backgroundColor: TarzColors.ink,
-            foregroundColor: Colors.white,
+            backgroundColor: c.primaryButtonBg,
+            foregroundColor: c.primaryButtonFg,
             elevation: 0,
             shape: const StadiumBorder(),
             textStyle: const TextStyle(
@@ -793,12 +794,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ),
           ),
           child: _addingToCart
-              ? const SizedBox(
+              ? SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: c.primaryButtonFg,
                   ),
                 )
               : const Text('Səbətə əlavə et'),
@@ -808,6 +809,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   Widget _buildDeliveryButton(TarzProductDetail detail) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: TarzSpacing.md),
       child: OutlinedButton.icon(
@@ -815,19 +817,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         icon: Icon(
           Icons.inventory_2_outlined,
           size: 18,
-          color: TarzColors.ink.withValues(alpha: 0.7),
+          color: c.ink.withValues(alpha: 0.7),
         ),
-        label: const Text(
+        label: Text(
           'Çatdırılma haqqında məlumat',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         style: OutlinedButton.styleFrom(
-          foregroundColor: TarzColors.ink,
-          side: const BorderSide(color: _fieldBorder),
+          foregroundColor: c.ink,
+          side: BorderSide(color: c.border),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
@@ -852,11 +854,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.tarzColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
+        final c = sheetContext.tarzColors;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -869,28 +872,28 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE0E0E0),
+                      color: c.border,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Çatdırılma haqqında',
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: TarzColors.ink,
+                    color: c.ink,
                   ),
                 ),
                 const SizedBox(height: 14),
                 if (vendor != null && vendor.isNotEmpty) ...[
                   Text(
                     'Mağaza: $vendor',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -905,7 +908,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               ? Icons.storefront_outlined
                               : Icons.info_outline_rounded,
                       size: 20,
-                      color: TarzColors.ink.withValues(alpha: 0.75),
+                      color: c.ink.withValues(alpha: 0.75),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -914,7 +917,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.4,
-                          color: TarzColors.ink.withValues(alpha: 0.9),
+                          color: c.ink.withValues(alpha: 0.9),
                         ),
                       ),
                     ),
@@ -926,18 +929,18 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     'İş saatları: $hours',
                     style: TextStyle(
                       fontSize: 13,
-                      color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                      color: c.inkMuted.withValues(alpha: 0.95),
                     ),
                   ),
                 ],
                 if (branches.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Filiallar',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -948,7 +951,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.45,
-                      color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                      color: c.inkMuted.withValues(alpha: 0.95),
                     ),
                   ),
                 ],
@@ -966,8 +969,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       );
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: TarzColors.ink,
-                      side: const BorderSide(color: TarzColors.border),
+                      foregroundColor: c.ink,
+                      side: BorderSide(color: c.border),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -980,8 +983,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 FilledButton(
                   onPressed: () => Navigator.of(sheetContext).pop(),
                   style: FilledButton.styleFrom(
-                    backgroundColor: TarzColors.ink,
-                    foregroundColor: Colors.white,
+                    backgroundColor: c.primaryButtonBg,
+                    foregroundColor: c.primaryButtonFg,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -1001,14 +1004,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: TarzSpacing.md),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: TarzSpacing.md),
           child: Text(
             'Oxşar məhsullar',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: TarzColors.ink,
+              color: context.tarzColors.ink,
             ),
           ),
         ),
@@ -1089,6 +1092,7 @@ class _ColorSelectionSheetState extends State<_ColorSelectionSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final colors =
         widget.detail.colors.where((c) => c.trim().isNotEmpty).toList();
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -1112,7 +1116,7 @@ class _ColorSelectionSheetState extends State<_ColorSelectionSheet> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE0E0E0),
+                  color: c.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1120,13 +1124,13 @@ class _ColorSelectionSheetState extends State<_ColorSelectionSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Rəng seçin',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: TarzColors.ink,
+                    color: c.ink,
                   ),
                 ),
                 GestureDetector(
@@ -1139,13 +1143,13 @@ class _ColorSelectionSheetState extends State<_ColorSelectionSheet> {
                     height: 32,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: c.fieldBg,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close_rounded,
                       size: 18,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ),
@@ -1177,13 +1181,13 @@ class _ColorSelectionSheetState extends State<_ColorSelectionSheet> {
                           ),
                           decoration: BoxDecoration(
                             color: inStock
-                                ? const Color(0xFFF9F9F9)
-                                : const Color(0xFFF3F3F3),
+                                ? c.surfaceSubtle
+                                : c.fieldBg,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: inStock
-                                  ? const Color(0xFFEEEEEE)
-                                  : const Color(0xFFE5E5E5),
+                                  ? c.divider
+                                  : c.border,
                             ),
                           ),
                           child: Row(
@@ -1196,38 +1200,38 @@ class _ColorSelectionSheetState extends State<_ColorSelectionSheet> {
                                     fontSize: 15,
                                     fontWeight: FontWeight.w500,
                                     color: inStock
-                                        ? TarzColors.ink
-                                        : TarzColors.inkMuted,
+                                        ? c.ink
+                                        : c.inkMuted,
                                   ),
                                 ),
                               ),
                               if (!inStock)
-                                const Padding(
-                                  padding: EdgeInsets.only(right: 8),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
                                   child: Text(
                                     'Stokda yoxdur',
                                     style: TextStyle(
                                       fontFamily: 'Inter',
                                       fontSize: 12,
                                       fontWeight: FontWeight.w400,
-                                      color: TarzColors.inkMuted,
+                                      color: c.inkMuted,
                                     ),
                                   ),
                                 ),
                               if (isSubmitting)
-                                const SizedBox(
+                                SizedBox(
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: TarzColors.ink,
+                                    color: c.ink,
                                   ),
                                 )
                               else if (inStock)
                                 Icon(
                                   Icons.arrow_forward_ios_rounded,
                                   size: 14,
-                                  color: TarzColors.ink.withValues(alpha: 0.4),
+                                  color: c.ink.withValues(alpha: 0.4),
                                 ),
                             ],
                           ),

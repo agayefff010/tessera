@@ -23,7 +23,7 @@ Future<SelectedProductVariant?> showProductVariantSelectionSheet(
   return showModalBottomSheet<SelectedProductVariant>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.tarzColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -112,6 +112,7 @@ class _ProductVariantSelectionSheetState
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final detail = widget.detail;
     final colors = _validColors;
@@ -139,7 +140,7 @@ class _ProductVariantSelectionSheetState
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE0E0E0),
+                  color: c.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -147,12 +148,12 @@ class _ProductVariantSelectionSheetState
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Variant seçin',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: TarzColors.ink,
+                    color: c.ink,
                   ),
                 ),
                 GestureDetector(
@@ -163,13 +164,13 @@ class _ProductVariantSelectionSheetState
                     height: 32,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: c.fieldBg,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close_rounded,
                       size: 18,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ),
@@ -188,17 +189,17 @@ class _ProductVariantSelectionSheetState
                           height: 54,
                           fit: BoxFit.cover,
                           cacheWidth: TarzImageCache.px(context, 54),
-                          errorBuilder: (_, __, ___) => const ColoredBox(
-                            color: Color(0xFFF0F0F0),
-                            child: SizedBox(width: 54, height: 54),
+                          errorBuilder: (_, __, ___) => ColoredBox(
+                            color: c.fieldBg,
+                            child: const SizedBox(width: 54, height: 54),
                           ),
                         )
-                      : const ColoredBox(
-                          color: Color(0xFFF0F0F0),
+                      : ColoredBox(
+                          color: c.fieldBg,
                           child: SizedBox(
                             width: 54,
                             height: 54,
-                            child: Icon(Icons.checkroom_outlined, size: 24),
+                            child: Icon(Icons.checkroom_outlined, size: 24, color: c.inkMuted),
                           ),
                         ),
                 ),
@@ -212,26 +213,26 @@ class _ProductVariantSelectionSheetState
                           detail.brand!,
                           style: TextStyle(
                             fontSize: 12,
-                            color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                            color: c.inkMuted.withValues(alpha: 0.9),
                           ),
                         ),
                       Text(
                         detail.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: TarzColors.ink,
+                          color: c.ink,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         detail.priceLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: TarzColors.ink,
+                          color: c.ink,
                         ),
                       ),
                     ],
@@ -247,12 +248,12 @@ class _ProductVariantSelectionSheetState
                   children: [
                     // Rəng seçimi
                     if (_hasColorOptions) ...[
-                      const Text(
+                      Text(
                         'Rəng',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: TarzColors.ink,
+                          color: c.ink,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -271,17 +272,17 @@ class _ProductVariantSelectionSheetState
                               fontSize: 13,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                               color: !hasStockInColor
-                                  ? TarzColors.inkMuted.withValues(alpha: 0.4)
-                                  : (isSelected ? Colors.white : TarzColors.ink),
+                                  ? c.inkMuted.withValues(alpha: 0.4)
+                                  : (isSelected ? c.primaryButtonFg : c.ink),
                             ),
-                            selectedColor: TarzColors.ink,
-                            backgroundColor: const Color(0xFFF5F5F5),
+                            selectedColor: c.primaryButtonBg,
+                            backgroundColor: c.fieldBg,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                               side: BorderSide(
                                 color: isSelected
-                                    ? TarzColors.ink
-                                    : const Color(0xFFE0E0E0),
+                                    ? c.primaryButtonBg
+                                    : c.border,
                               ),
                             ),
                           );
@@ -291,12 +292,12 @@ class _ProductVariantSelectionSheetState
                     ],
                     // Ölçü seçimi
                     if (_hasSizeOptions) ...[
-                      const Text(
+                      Text(
                         'Ölçü',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: TarzColors.ink,
+                          color: c.ink,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -318,17 +319,17 @@ class _ProductVariantSelectionSheetState
                               fontSize: 13,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                               color: !isAvailable
-                                  ? TarzColors.inkMuted.withValues(alpha: 0.4)
-                                  : (isSelected ? Colors.white : TarzColors.ink),
+                                  ? c.inkMuted.withValues(alpha: 0.4)
+                                  : (isSelected ? c.primaryButtonFg : c.ink),
                             ),
-                            selectedColor: TarzColors.ink,
-                            backgroundColor: const Color(0xFFF5F5F5),
+                            selectedColor: c.primaryButtonBg,
+                            backgroundColor: c.fieldBg,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                               side: BorderSide(
                                 color: isSelected
-                                    ? TarzColors.ink
-                                    : const Color(0xFFE0E0E0),
+                                    ? c.primaryButtonBg
+                                    : c.border,
                               ),
                             ),
                           );
@@ -346,9 +347,10 @@ class _ProductVariantSelectionSheetState
               child: FilledButton(
                 onPressed: _canConfirm ? _confirm : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: TarzColors.ink,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFFBDBDBD),
+                  backgroundColor: c.primaryButtonBg,
+                  foregroundColor: c.primaryButtonFg,
+                  disabledBackgroundColor: c.border,
+                  disabledForegroundColor: c.inkMuted,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

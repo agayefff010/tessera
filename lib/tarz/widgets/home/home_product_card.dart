@@ -24,8 +24,9 @@ class HomeProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Material(
-      color: Colors.white,
+      color: c.pageBg,
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -36,14 +37,14 @@ class HomeProductCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  ColoredBox(color: const Color(0xFFF7F7F5)),
+                  ColoredBox(color: c.surfaceSubtle),
                   _image(),
                   if (onWishlist != null)
                     Positioned(
                       top: 8,
                       right: 8,
                       child: Material(
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: c.surface.withValues(alpha: 0.9),
                         shape: const CircleBorder(),
                         child: InkWell(
                           onTap: onWishlist,
@@ -59,7 +60,7 @@ class HomeProductCard extends StatelessWidget {
                                       ? Icons.favorite_rounded
                                       : Icons.favorite_border_rounded,
                                   size: 18,
-                                  color: favorite ? _badgeRed : TarzColors.ink,
+                                  color: favorite ? _badgeRed : c.ink,
                                 );
                               },
                             ),
@@ -82,7 +83,7 @@ class HomeProductCard extends StatelessWidget {
                           product.originalPriceLabel!,
                           style: TextStyle(
                             fontSize: 11,
-                            color: TarzColors.inkMuted,
+                            color: c.inkMuted,
                             decoration: TextDecoration.lineThrough,
                           ),
                         ),
@@ -90,10 +91,10 @@ class HomeProductCard extends StatelessWidget {
                       ],
                       Text(
                         product.priceLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: TarzColors.ink,
+                          color: c.ink,
                         ),
                       ),
                       if (product.badgeLabel != null) ...[
@@ -128,10 +129,10 @@ class HomeProductCard extends StatelessWidget {
                     product.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: TarzColors.ink,
+                      color: c.ink,
                       height: 1.25,
                     ),
                   ),
@@ -144,7 +145,7 @@ class HomeProductCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         letterSpacing: 0.4,
-                        color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                        color: c.inkMuted.withValues(alpha: 0.9),
                       ),
                     ),
                   ],
@@ -163,14 +164,15 @@ class HomeProductCard extends StatelessWidget {
         final cacheW = TarzImageCache.px(context, constraints.maxWidth);
         final cacheH = TarzImageCache.px(context, constraints.maxHeight);
 
+        final iconColor = context.tarzColors.inkMuted.withValues(alpha: 0.4);
         if (product.imageAsset != null && product.imageAsset!.isNotEmpty) {
           return Image.asset(
             product.imageAsset!,
             fit: BoxFit.cover,
             cacheWidth: cacheW,
             cacheHeight: cacheH,
-            errorBuilder: (_, __, ___) => const Center(
-              child: Icon(Icons.checkroom_outlined, color: Colors.black26),
+            errorBuilder: (_, __, ___) => Center(
+              child: Icon(Icons.checkroom_outlined, color: iconColor),
             ),
           );
         }
@@ -180,13 +182,13 @@ class HomeProductCard extends StatelessWidget {
             fit: BoxFit.cover,
             cacheWidth: cacheW,
             cacheHeight: cacheH,
-            errorBuilder: (_, __, ___) => const Center(
-              child: Icon(Icons.checkroom_outlined, color: Colors.black26),
+            errorBuilder: (_, __, ___) => Center(
+              child: Icon(Icons.checkroom_outlined, color: iconColor),
             ),
           );
         }
-        return const Center(
-          child: Icon(Icons.checkroom_outlined, color: Colors.black26),
+        return Center(
+          child: Icon(Icons.checkroom_outlined, color: iconColor),
         );
       },
     );

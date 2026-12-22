@@ -37,8 +37,6 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
   final _orders = TarzOrdersController.instance;
   final _authService = AuthService();
 
-  static const Color _pageBg = Colors.white;
-
   bool _promoExpanded = false;
   bool _giftWrapSelected = false;
   bool _checkoutBusy = false;
@@ -250,6 +248,7 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
     if (paymentReturned != true) {
       // İstifadəçi WebView-ni bağladı / ləğv etdi.
       // Səbəti təmizləmə, uğur göstərmə.
+      unawaited(_orders.reload().catchError((_) {}));
       _toast('Ödəniş ləğv edildi');
       return;
     }
@@ -371,7 +370,7 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
     final canPop = Navigator.of(context).canPop();
 
     return Scaffold(
-      backgroundColor: _pageBg,
+      backgroundColor: context.tarzColors.pageBg,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -447,6 +446,7 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
   }
 
   Widget _buildHeader(bool canPop, String itemCountLabel) {
+    final c = context.tarzColors;
     return Padding(
       padding: EdgeInsets.fromLTRB(canPop ? 4 : 16, 8, 16, 16),
       child: Row(
@@ -457,7 +457,7 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
               style: IconButton.styleFrom(
-                foregroundColor: TarzColors.ink,
+                foregroundColor: c.ink,
                 padding: const EdgeInsets.all(8),
               ),
             ),
@@ -465,12 +465,12 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Səbət',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    color: TarzColors.ink,
+                    color: c.ink,
                     height: 1.1,
                   ),
                 ),
@@ -480,7 +480,7 @@ class _TarzCartScreenState extends State<TarzCartScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
-                    color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                    color: c.inkMuted.withValues(alpha: 0.9),
                   ),
                 ),
               ],

@@ -27,7 +27,7 @@ class ChildrenCatalogueBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blockHeight = _resolveBlockHeight(context);
+    final minHeight = _resolveBlockHeight(context);
 
     if (data.fullWidthBanner) {
       return Material(
@@ -35,7 +35,7 @@ class ChildrenCatalogueBlock extends StatelessWidget {
         child: InkWell(
           onTap: onBlockTap,
           child: SizedBox(
-            height: blockHeight,
+            height: minHeight,
             width: double.infinity,
             child: Image.asset(
               data.imageAsset,
@@ -57,22 +57,37 @@ class ChildrenCatalogueBlock extends StatelessWidget {
       subcategories: data.subcategories,
       onSubcategoryTap: onSubcategoryTap,
     );
-    final imageSide = _ImageSide(asset: data.imageAsset, height: blockHeight);
 
-    return Material(
-      color: data.backgroundColor,
-      child: InkWell(
-        onTap: onBlockTap,
-        child: SizedBox(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final aspectRatio = data.imageAspectRatio;
+        final blockHeight = aspectRatio != null &&
+                aspectRatio > 0 &&
+                constraints.maxWidth.isFinite
+            ? ((constraints.maxWidth / 2) / aspectRatio).clamp(minHeight, 280.0)
+            : minHeight;
+        final imageSide = _ImageSide(
+          asset: data.imageAsset,
           height: blockHeight,
-          width: double.infinity,
-          child: Row(
-            children: data.imageOnLeft
-                ? [imageSide, textSide]
-                : [textSide, imageSide],
+          alignment: data.imageAlignment,
+        );
+
+        return Material(
+          color: data.backgroundColor,
+          child: InkWell(
+            onTap: onBlockTap,
+            child: SizedBox(
+              height: blockHeight,
+              width: double.infinity,
+              child: Row(
+                children: data.imageOnLeft
+                    ? [imageSide, textSide]
+                    : [textSide, imageSide],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -142,10 +157,15 @@ class _TextSide extends StatelessWidget {
 }
 
 class _ImageSide extends StatelessWidget {
-  const _ImageSide({required this.asset, required this.height});
+  const _ImageSide({
+    required this.asset,
+    required this.height,
+    required this.alignment,
+  });
 
   final String asset;
   final double height;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +173,9 @@ class _ImageSide extends StatelessWidget {
       child: Image.asset(
         asset,
         fit: BoxFit.cover,
+        width: double.infinity,
         height: height,
+        alignment: alignment,
         errorBuilder: (_, __, ___) => ColoredBox(
           color: Colors.black.withValues(alpha: 0.06),
           child: const Center(

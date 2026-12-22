@@ -86,6 +86,7 @@ class _ProductDetailsOutfitSectionState
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] ProductDetailsOutfitSection');
+    final c = context.tarzColors;
     final items = _items;
 
     return Column(
@@ -100,13 +101,13 @@ class _ProductDetailsOutfitSectionState
           ),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Tam obraz',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: TarzColors.ink,
+                    color: c.ink,
                   ),
                 ),
               ),
@@ -128,8 +129,8 @@ class _ProductDetailsOutfitSectionState
                     ),
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: TarzColors.ink,
-                    backgroundColor: const Color(0xFFF2F2F2),
+                    foregroundColor: c.ink,
+                    backgroundColor: c.fieldBg,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
@@ -159,7 +160,7 @@ class _ProductDetailsOutfitSectionState
               'Bu məhsul üçün kombin tapılmadı',
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
           )
@@ -230,6 +231,7 @@ class _LargeOutfitImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final url = product.imageUrl;
     final width = MediaQuery.sizeOf(context).width;
     final height = width * 5 / 4;
@@ -244,18 +246,18 @@ class _LargeOutfitImage extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             Material(
-              color: const Color(0xFFF5F5F5),
+              color: c.fieldBg,
               child: InkWell(
                 onTap: onTap,
                 child: url == null || url.isEmpty
-                    ? const ColoredBox(color: Color(0xFFF0F0F0))
+                    ? ColoredBox(color: c.fieldBg)
                     : Image.network(
                         url,
                         fit: BoxFit.cover,
                         cacheWidth: cacheW,
                         cacheHeight: cacheH,
                         errorBuilder: (_, __, ___) =>
-                            const ColoredBox(color: Color(0xFFF0F0F0)),
+                            ColoredBox(color: c.fieldBg),
                       ),
               ),
             ),
@@ -266,25 +268,25 @@ class _LargeOutfitImage extends StatelessWidget {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: c.surface.withValues(alpha: 0.95),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 8,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.swap_horiz_rounded, size: 18),
-                          SizedBox(width: 6),
+                          Icon(Icons.swap_horiz_rounded, size: 18, color: c.ink),
+                          const SizedBox(width: 6),
                           Text(
                             'Dəyiş',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: TarzColors.ink,
+                              color: c.ink,
                             ),
                           ),
                         ],
@@ -298,7 +300,7 @@ class _LargeOutfitImage extends StatelessWidget {
                 top: 12,
                 right: 12,
                 child: Material(
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: c.surface.withValues(alpha: 0.95),
                   shape: const CircleBorder(),
                   child: InkWell(
                     onTap: onFavorite,
@@ -317,7 +319,7 @@ class _LargeOutfitImage extends StatelessWidget {
                             size: 22,
                             color: isFav
                                 ? const Color(0xFFE53935)
-                                : TarzColors.ink,
+                                : c.ink,
                           );
                         },
                       ),
@@ -345,6 +347,7 @@ class _SmallOutfitThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final url = product.imageUrl;
     final cache = TarzImageCache.px(context, _kOutfitThumbSize);
 
@@ -356,7 +359,7 @@ class _SmallOutfitThumb extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: selected ? TarzColors.ink : const Color(0xFFE0E0E0),
+            color: selected ? c.ink : c.border,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -365,26 +368,26 @@ class _SmallOutfitThumb extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             url == null || url.isEmpty
-                ? const ColoredBox(color: Color(0xFFF0F0F0))
+                ? ColoredBox(color: c.fieldBg)
                 : Image.network(
                     url,
                     fit: BoxFit.cover,
                     cacheWidth: cache,
                     cacheHeight: cache,
                     errorBuilder: (_, __, ___) =>
-                        const ColoredBox(color: Color(0xFFF0F0F0)),
+                        ColoredBox(color: c.fieldBg),
                   ),
             Positioned(
               right: 4,
               bottom: 4,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.92),
+                  color: c.surface.withValues(alpha: 0.92),
                   shape: BoxShape.circle,
                 ),
-                child: const Padding(
-                  padding: EdgeInsets.all(3),
-                  child: Icon(Icons.swap_horiz_rounded, size: 14),
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Icon(Icons.swap_horiz_rounded, size: 14, color: c.ink),
                 ),
               ),
             ),
@@ -413,6 +416,7 @@ class _OutfitSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (product.id.isEmpty) return const SizedBox.shrink();
+    final c = context.tarzColors;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -423,12 +427,12 @@ class _OutfitSummaryCard extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: c.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFECECEC)),
+          border: Border.all(color: c.divider),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
+              color: Colors.black.withValues(alpha: c.isDark ? 0.25 : 0.04),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -452,17 +456,16 @@ class _OutfitSummaryCard extends StatelessWidget {
                             product.brand!,
                             style: TextStyle(
                               fontSize: 12,
-                              color:
-                                  TarzColors.inkMuted.withValues(alpha: 0.95),
+                              color: c.inkMuted.withValues(alpha: 0.95),
                             ),
                           ),
                         const SizedBox(height: 4),
                         Text(
                           product.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: TarzColors.ink,
+                            color: c.ink,
                           ),
                         ),
                         if (product.subtitle != null &&
@@ -472,8 +475,7 @@ class _OutfitSummaryCard extends StatelessWidget {
                             product.subtitle!,
                             style: TextStyle(
                               fontSize: 12,
-                              color:
-                                  TarzColors.inkMuted.withValues(alpha: 0.9),
+                              color: c.inkMuted.withValues(alpha: 0.9),
                             ),
                           ),
                         ],
@@ -488,16 +490,16 @@ class _OutfitSummaryCard extends StatelessWidget {
                         'Ümumi',
                         style: TextStyle(
                           fontSize: 12,
-                          color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                          color: c.inkMuted.withValues(alpha: 0.95),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         totalLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: TarzColors.ink,
+                          color: c.ink,
                         ),
                       ),
                     ],
@@ -510,9 +512,10 @@ class _OutfitSummaryCard extends StatelessWidget {
                 child: FilledButton(
                   onPressed: loading ? null : onAddToOutfits,
                   style: FilledButton.styleFrom(
-                    backgroundColor: TarzColors.ink,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: const Color(0xFFBDBDBD),
+                    backgroundColor: c.primaryButtonBg,
+                    foregroundColor: c.primaryButtonFg,
+                    disabledBackgroundColor: c.border,
+                    disabledForegroundColor: c.inkMuted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -541,8 +544,8 @@ class _OutfitSummaryCard extends StatelessWidget {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: TarzColors.ink,
-                      side: const BorderSide(color: TarzColors.ink, width: 1.2),
+                      foregroundColor: c.ink,
+                      side: BorderSide(color: c.ink, width: 1.2),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

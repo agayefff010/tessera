@@ -18,8 +18,9 @@ class TarzProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Material(
-      color: TarzColors.surface,
+      color: c.surface,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -75,7 +76,7 @@ class TarzProductCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TarzTextStyles.body.copyWith(
-                      color: TarzColors.ink,
+                      color: c.ink,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -84,7 +85,7 @@ class TarzProductCard extends StatelessWidget {
                     product.priceLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TarzTextStyles.price,
+                    style: TarzTextStyles.price.copyWith(color: c.ink),
                   ),
                 ],
               ),
@@ -104,6 +105,7 @@ class _ProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return LayoutBuilder(
       builder: (context, constraints) {
         final cacheW = TarzImageCache.px(context, constraints.maxWidth);
@@ -115,28 +117,32 @@ class _ProductImage extends StatelessWidget {
             fit: BoxFit.cover,
             cacheWidth: cacheW,
             cacheHeight: cacheH,
-            errorBuilder: (_, __, ___) => _fallback(),
+            errorBuilder: (_, __, ___) => _fallback(c),
           );
         }
         if (imageUrl == null || imageUrl!.isEmpty) {
-          return _fallback();
+          return _fallback(c);
         }
         return Image.network(
           imageUrl!,
           fit: BoxFit.cover,
           cacheWidth: cacheW,
           cacheHeight: cacheH,
-          errorBuilder: (_, __, ___) => _fallback(),
+          errorBuilder: (_, __, ___) => _fallback(c),
         );
       },
     );
   }
 
-  Widget _fallback() {
-    return const ColoredBox(
-      color: Color(0xFFECEBE8),
+  Widget _fallback(TarzThemeColors c) {
+    return ColoredBox(
+      color: c.fieldBg,
       child: Center(
-        child: Icon(Icons.checkroom_rounded, size: 40, color: Colors.black26),
+        child: Icon(
+          Icons.checkroom_rounded,
+          size: 40,
+          color: c.inkMuted.withValues(alpha: 0.45),
+        ),
       ),
     );
   }

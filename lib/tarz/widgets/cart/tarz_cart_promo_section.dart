@@ -18,6 +18,7 @@ class TarzCartPromoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzCartPromoSection');
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Column(
@@ -33,18 +34,18 @@ class TarzCartPromoSection extends StatelessWidget {
                   Icon(
                     Icons.confirmation_number_outlined,
                     size: 18,
-                    color: TarzColors.ink.withValues(alpha: 0.7),
+                    color: c.ink.withValues(alpha: 0.7),
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Promokodlar və sertifikatlar',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
-                        color: TarzColors.ink,
+                        color: c.ink,
                         decoration: TextDecoration.underline,
-                        decorationColor: Color(0xFF121212),
+                        decorationColor: c.ink,
                       ),
                     ),
                   ),
@@ -64,14 +65,15 @@ class TarzCartPromoSection extends StatelessWidget {
                 children: [
                   Expanded(
                     child: TextField(
+                      style: TextStyle(fontSize: 14, color: c.ink),
                       decoration: InputDecoration(
                         hintText: 'Promokodu daxil edin',
                         hintStyle: TextStyle(
                           fontSize: 13,
-                          color: TarzColors.inkMuted.withValues(alpha: 0.6),
+                          color: c.inkMuted.withValues(alpha: 0.7),
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF5F5F5),
+                        fillColor: c.fieldBg,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 12,
@@ -82,8 +84,8 @@ class TarzCartPromoSection extends StatelessWidget {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: TarzColors.ink,
+                          borderSide: BorderSide(
+                            color: c.ink,
                             width: 1,
                           ),
                         ),
@@ -94,8 +96,8 @@ class TarzCartPromoSection extends StatelessWidget {
                   FilledButton(
                     onPressed: onApply,
                     style: FilledButton.styleFrom(
-                      backgroundColor: TarzColors.ink,
-                      foregroundColor: Colors.white,
+                      backgroundColor: c.primaryButtonBg,
+                      foregroundColor: c.primaryButtonFg,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,

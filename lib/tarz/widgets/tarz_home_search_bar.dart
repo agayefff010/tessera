@@ -32,6 +32,7 @@ class _TarzHomeSearchBarState extends State<TarzHomeSearchBar> {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzHomeSearchBar');
+    final c = context.tarzColors;
     return Padding(
       padding: widget.padding ??
           const EdgeInsets.fromLTRB(
@@ -51,15 +52,15 @@ class _TarzHomeSearchBarState extends State<TarzHomeSearchBar> {
               textInputAction: TextInputAction.search,
               onSubmitted: widget.onSearch,
               onChanged: widget.onChanged,
-              cursorColor: TarzColors.ink,
-              style: const TextStyle(
+              cursorColor: c.ink,
+              style: TextStyle(
                 fontSize: 15,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
               decoration: InputDecoration(
                 hintText: widget.hintText,
                 hintStyle: TextStyle(
-                  color: TarzColors.inkMuted.withValues(alpha: 0.75),
+                  color: c.inkMuted.withValues(alpha: 0.75),
                   fontSize: 15,
                   fontWeight: FontWeight.w400,
                 ),
@@ -73,13 +74,13 @@ class _TarzHomeSearchBarState extends State<TarzHomeSearchBar> {
                 border: InputBorder.none,
                 enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(
-                    color: TarzColors.border.withValues(alpha: 0.95),
+                    color: c.border.withValues(alpha: 0.95),
                     width: 1,
                   ),
                 ),
-                focusedBorder: const UnderlineInputBorder(
+                focusedBorder: UnderlineInputBorder(
                   borderSide: BorderSide(
-                    color: TarzColors.ink,
+                    color: c.ink,
                     width: 1.2,
                   ),
                 ),
@@ -93,8 +94,8 @@ class _TarzHomeSearchBarState extends State<TarzHomeSearchBar> {
               widget.onSearch?.call(widget.controller.text.trim());
             },
             style: FilledButton.styleFrom(
-              backgroundColor: TarzColors.ink,
-              foregroundColor: Colors.white,
+              backgroundColor: c.primaryButtonBg,
+              foregroundColor: c.primaryButtonFg,
               elevation: 0,
               padding: const EdgeInsets.symmetric(
                 horizontal: TarzSpacing.lg,

@@ -22,7 +22,7 @@ class PlpFilterActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.white,
+      color: context.tarzColors.pageBg,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: Row(
@@ -77,6 +77,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -88,10 +89,10 @@ class _ActionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? TarzColors.ink : Colors.white,
+            color: selected ? c.primaryButtonBg : c.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? TarzColors.ink : const Color(0xFFE5E5E5),
+              color: selected ? c.primaryButtonBg : c.border,
             ),
           ),
           child: Row(
@@ -100,7 +101,7 @@ class _ActionButton extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? Colors.white : TarzColors.ink,
+                color: selected ? c.primaryButtonFg : c.ink,
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -111,7 +112,7 @@ class _ActionButton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: selected ? Colors.white : TarzColors.ink,
+                    color: selected ? c.primaryButtonFg : c.ink,
                   ),
                 ),
               ),

@@ -118,26 +118,27 @@ class _TarzSearchScreenState extends State<TarzSearchScreen> {
     debugPrint('[rebuild] TarzSearchScreen');
     final query = _controller.text.trim();
 
+    final c = context.tarzColors;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: c.pageBg,
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: TarzColors.ink,
+        backgroundColor: c.pageBg,
+        foregroundColor: c.ink,
         toolbarHeight: 48,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
           onPressed: () => Navigator.of(context).maybePop(),
           tooltip: 'Geri',
         ),
-        title: const Text(
+        title: Text(
           'Axtarış',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         centerTitle: true,
@@ -163,10 +164,10 @@ class _TarzSearchScreenState extends State<TarzSearchScreen> {
                 ),
               ),
               if (_loading)
-                const LinearProgressIndicator(
+                LinearProgressIndicator(
                   minHeight: 2,
-                  color: TarzColors.ink,
-                  backgroundColor: Color(0xFFEFEFEF),
+                  color: c.ink,
+                  backgroundColor: c.divider,
                 ),
               Expanded(
                 child: _buildBody(query),
@@ -179,6 +180,7 @@ class _TarzSearchScreenState extends State<TarzSearchScreen> {
   }
 
   Widget _buildBody(String query) {
+    final c = context.tarzColors;
     if (query.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -190,7 +192,7 @@ class _TarzSearchScreenState extends State<TarzSearchScreen> {
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
-              color: TarzColors.inkMuted.withValues(alpha: 0.9),
+              color: c.inkMuted.withValues(alpha: 0.9),
             ),
           ),
         ),
@@ -217,7 +219,7 @@ class _TarzSearchScreenState extends State<TarzSearchScreen> {
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
-              color: TarzColors.inkMuted.withValues(alpha: 0.9),
+              color: c.inkMuted.withValues(alpha: 0.9),
             ),
           ),
         ),
@@ -233,7 +235,7 @@ class _TarzSearchScreenState extends State<TarzSearchScreen> {
       ),
       itemCount: _results.length + (_results.isNotEmpty ? 1 : 0),
       separatorBuilder: (_, __) =>
-          const Divider(height: 1, color: Color(0xFFECECEC)),
+          Divider(height: 1, color: c.divider),
       itemBuilder: (context, index) {
         if (index == _results.length) {
           return TextButton(
@@ -242,9 +244,9 @@ class _TarzSearchScreenState extends State<TarzSearchScreen> {
             ),
             child: Text(
               'Bütün nəticələrə bax («$query»)',
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
           );
@@ -270,6 +272,7 @@ class _SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final url = product.imageUrl;
     final cache = TarzImageCache.px(context, 56);
 
@@ -282,14 +285,14 @@ class _SearchResultTile extends StatelessWidget {
           width: 56,
           height: 56,
           child: url == null || url.isEmpty
-              ? const ColoredBox(color: Color(0xFFF0F0F0))
+              ? ColoredBox(color: c.fieldBg)
               : Image.network(
                   url,
                   fit: BoxFit.cover,
                   cacheWidth: cache,
                   cacheHeight: cache,
                   errorBuilder: (_, __, ___) =>
-                      const ColoredBox(color: Color(0xFFF0F0F0)),
+                      ColoredBox(color: c.fieldBg),
                 ),
         ),
       ),
@@ -297,10 +300,10 @@ class _SearchResultTile extends StatelessWidget {
         product.title,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: TarzColors.ink,
+          color: c.ink,
         ),
       ),
       subtitle: Text(
@@ -312,10 +315,10 @@ class _SearchResultTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 12,
-          color: TarzColors.inkMuted.withValues(alpha: 0.95),
+          color: c.inkMuted.withValues(alpha: 0.95),
         ),
       ),
-      trailing: const Icon(Icons.chevron_right_rounded, color: TarzColors.ink),
+      trailing: Icon(Icons.chevron_right_rounded, color: c.ink),
     );
   }
 }

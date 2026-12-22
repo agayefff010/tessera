@@ -258,6 +258,10 @@ class OrderService {
     return _mapRemoteOrder(data);
   }
 
+  /// Unit testlər və xarici mapper istifadəsi üçün remote order JSON parseri.
+  static TarzOrder parseRemoteOrder(Map<String, dynamic> json) =>
+      _mapRemoteOrder(json);
+
   static TarzOrder _mapRemoteOrder(Map<String, dynamic> json) {
     final id = json['_id']?.toString() ?? json['id']?.toString() ?? '';
 
@@ -293,11 +297,16 @@ class OrderService {
         ) ??
         DateTime.now();
 
-    // subOrders-dan item sayını təxmini hesabla
     final subOrders = json['subOrders'];
-    int itemCount = 0;
-    if (subOrders is List) {
+    final items = _extractOrderItems(json, subOrders);
+
+    final int itemCount;
+    if (items.isNotEmpty) {
+      itemCount = items.fold<int>(0, (sum, item) => sum + item.quantity);
+    } else if (subOrders is List) {
       itemCount = subOrders.length;
+    } else {
+      itemCount = _parseInt(json['itemCount']) ?? 0;
     }
 
     return TarzOrder(
@@ -312,6 +321,178 @@ class OrderService {
       city: city,
       postalCode: zipCode,
       fromBackend: true,
+      items: items,
     );
+  }
+
+  static List<TarzOrderItem> _extractOrderItems(
+    Map<String, dynamic> json,
+    Object? subOrders,
+  ) {
+    final items = <TarzOrderItem>[];
+
+    if (subOrders is List) {
+      for (final sub in subOrders) {
+        if (sub is! Map) continue;
+        final subMap = Map<String, dynamic>.from(sub);
+        final nested = subMap['items'] ??
+            subMap['products'] ??
+            subMap['orderItems'];
+        if (nested is List) {
+          for (final entry in nested) {
+            if (entry is! Map) continue;
+            final parsed = _parseOrderItem(Map<String, dynamic>.from(entry));
+            if (parsed != null) items.add(parsed);
+          }
+        } else if (_looksLikeDirectItem(subMap)) {
+          final parsed = _parseOrderItem(subMap);
+          if (parsed != null) items.add(parsed);
+        }
+      }
+    }
+
+    if (items.isEmpty) {
+      final topLevel = json['items'] ?? json['orderItems'] ?? json['products'];
+      if (topLevel is List) {
+        for (final entry in topLevel) {
+          if (entry is! Map) continue;
+          final parsed = _parseOrderItem(Map<String, dynamic>.from(entry));
+          if (parsed != null) items.add(parsed);
+        }
+      }
+    }
+
+    return items;
+  }
+
+  static bool _looksLikeDirectItem(Map<String, dynamic> map) {
+    return map.containsKey('product') ||
+        map.containsKey('productId') ||
+        map.containsKey('name') ||
+        map.containsKey('title') ||
+        map.containsKey('image') ||
+        map.containsKey('imageUrl') ||
+        map.containsKey('thumbnail') ||
+        map.containsKey('images');
+  }
+
+  static TarzOrderItem? _parseOrderItem(Map<String, dynamic> raw) {
+    Map<String, dynamic>? productMap;
+    String? productId;
+
+    final rawProduct = raw['product'];
+    if (rawProduct is Map) {
+      productMap = Map<String, dynamic>.from(rawProduct);
+      productId = _nonEmpty(productMap['_id']) ?? _nonEmpty(productMap['id']);
+    } else if (rawProduct is String) {
+      productId = _nonEmpty(rawProduct);
+    }
+
+    final rawProductId = raw['productId'];
+    if (rawProductId is Map) {
+      final map = Map<String, dynamic>.from(rawProductId);
+      productMap ??= map;
+      productId ??= _nonEmpty(map['_id']) ?? _nonEmpty(map['id']);
+    } else if (rawProductId is String) {
+      productId ??= _nonEmpty(rawProductId);
+    }
+
+    final hasProductRefKey =
+        raw.containsKey('product') || raw.containsKey('productId');
+    if (!hasProductRefKey) {
+      productId ??= _nonEmpty(raw['_id']) ?? _nonEmpty(raw['id']);
+    }
+
+    final title = _nonEmpty(raw['name']) ??
+        _nonEmpty(raw['title']) ??
+        _nonEmpty(productMap?['name']) ??
+        _nonEmpty(productMap?['title']);
+
+    if ((productId == null || productId.isEmpty) &&
+        (title == null || title.isEmpty)) {
+      return null;
+    }
+
+    final rawQty = _parseInt(raw['quantity'] ?? raw['qty'] ?? raw['count']);
+    final quantity = (rawQty == null || rawQty < 1) ? 1 : rawQty;
+
+    final priceManat = _parseDouble(
+          raw['price'] ?? raw['unitPrice'] ?? productMap?['price'],
+        ) ??
+        0.0;
+
+    final imageUrl = _extractImageUrl(raw) ??
+        (productMap != null ? _extractImageUrl(productMap) : null);
+
+    final size = _nonEmpty(raw['size']);
+    final color = _nonEmpty(raw['color']);
+    final slug = _nonEmpty(raw['slug']) ?? _nonEmpty(productMap?['slug']);
+    final brand = _extractBrand(raw) ??
+        (productMap != null ? _extractBrand(productMap) : null);
+
+    return TarzOrderItem(
+      productId: productId ?? '',
+      title: title ?? 'Məhsul',
+      quantity: quantity,
+      priceManat: priceManat,
+      imageUrl: imageUrl,
+      size: size,
+      color: color,
+      slug: slug,
+      brand: brand,
+    );
+  }
+
+  static String? _extractImageUrl(Map<String, dynamic> map) {
+    final direct = _nonEmpty(map['image']) ??
+        _nonEmpty(map['imageUrl']) ??
+        _nonEmpty(map['thumbnail']);
+    if (direct != null) return direct;
+
+    final images = map['images'];
+    if (images is List && images.isNotEmpty) {
+      final first = images.first;
+      if (first is String) return _nonEmpty(first);
+      if (first is Map) {
+        return _nonEmpty(first['url']) ?? _nonEmpty(first['src']);
+      }
+      return _nonEmpty(first);
+    }
+    return null;
+  }
+
+  static String? _extractBrand(Map<String, dynamic> map) {
+    final rawBrand = map['brand'];
+    if (rawBrand is String) {
+      final trimmed = _nonEmpty(rawBrand);
+      if (trimmed != null) return trimmed;
+    } else if (rawBrand is Map) {
+      final name = _nonEmpty(rawBrand['name']);
+      if (name != null) return name;
+    }
+
+    final rawBrandId = map['brandId'];
+    if (rawBrandId is Map) {
+      return _nonEmpty(rawBrandId['name']);
+    }
+    return null;
+  }
+
+  static String? _nonEmpty(Object? value) {
+    final text = value?.toString().trim();
+    if (text == null || text.isEmpty) return null;
+    return text;
+  }
+
+  static double? _parseDouble(Object? value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim());
+    return null;
+  }
+
+  static int? _parseInt(Object? value) {
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value.trim());
+    return null;
   }
 }

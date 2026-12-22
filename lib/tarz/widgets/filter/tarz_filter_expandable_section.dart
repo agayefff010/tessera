@@ -22,6 +22,7 @@ class TarzFilterExpandableSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -34,10 +35,10 @@ class TarzFilterExpandableSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ),
@@ -47,7 +48,7 @@ class TarzFilterExpandableSection extends StatelessWidget {
                   duration: const Duration(milliseconds: 200),
                   child: Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: TarzColors.ink.withValues(alpha: 0.5),
+                    color: c.ink.withValues(alpha: 0.5),
                   ),
                 ),
               ],
@@ -58,7 +59,7 @@ class TarzFilterExpandableSection extends StatelessWidget {
           child,
           const SizedBox(height: TarzSpacing.sm),
         ],
-        const Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+        Divider(height: 1, thickness: 1, color: c.divider),
       ],
     );
   }

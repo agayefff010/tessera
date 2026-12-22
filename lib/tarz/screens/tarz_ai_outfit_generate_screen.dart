@@ -264,6 +264,7 @@ class _TarzAiOutfitGenerateScreenState
   }
 
   Widget _buildAiUsageIndicator(TarzAiUsage usage) {
+    final c = context.tarzColors;
     final limitLabel = usage.isDaily ? 'Günlük' : 'Həftəlik';
     final isExhausted = usage.remaining <= 0;
     final isDisabled = !usage.enabled;
@@ -273,13 +274,13 @@ class _TarzAiOutfitGenerateScreenState
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: isDisabled || isExhausted
-            ? const Color(0xFFFFF3E0)
-            : Colors.white,
+            ? const Color(0xFFE65100).withValues(alpha: c.isDark ? 0.18 : 0.08)
+            : c.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isDisabled || isExhausted
               ? const Color(0xFFFFD54F)
-              : const Color(0xFFE0E0E0),
+              : c.border,
         ),
       ),
       child: Row(
@@ -304,7 +305,7 @@ class _TarzAiOutfitGenerateScreenState
                 fontWeight: FontWeight.w600,
                 color: isDisabled
                     ? const Color(0xFFD32F2F)
-                    : (isExhausted ? const Color(0xFFE65100) : TarzColors.ink),
+                    : (isExhausted ? const Color(0xFFE65100) : c.ink),
               ),
             ),
           ),
@@ -316,16 +317,17 @@ class _TarzAiOutfitGenerateScreenState
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzAiOutfitGenerateScreen');
+    final c = context.tarzColors;
     final items = _outfit.displayItems;
     final busy = _generating || _saving || _addingToCart;
     final usage = _outfitsController.aiUsage;
 
     return Scaffold(
-      backgroundColor: TarzColors.background,
+      backgroundColor: c.background,
       appBar: AppBar(
         title: const Text('AI kombini generasiya et'),
-        backgroundColor: Colors.white,
-        foregroundColor: TarzColors.ink,
+        backgroundColor: c.surface,
+        foregroundColor: c.ink,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
@@ -341,18 +343,18 @@ class _TarzAiOutfitGenerateScreenState
               hintText: 'Məhsul axtar (məs. don, ceket...)',
               prefixIcon: const Icon(Icons.search_rounded),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: c.surface,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+                borderSide: BorderSide(color: c.border),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+                borderSide: BorderSide(color: c.border),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: TarzColors.ink),
+                borderSide: BorderSide(color: c.ink),
               ),
             ),
           ),
@@ -393,7 +395,7 @@ class _TarzAiOutfitGenerateScreenState
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                color: c.inkMuted.withValues(alpha: 0.95),
               ),
             ),
             const SizedBox(height: 8),
@@ -430,12 +432,12 @@ class _TarzAiOutfitGenerateScreenState
           ],
           if (items.isNotEmpty && !_generating) ...[
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Yaradılmış kombin',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 12),
@@ -477,7 +479,7 @@ class _TarzAiOutfitGenerateScreenState
               '${items.length} məhsul · Ümumi $_totalLabel',
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(height: 16),
@@ -486,8 +488,8 @@ class _TarzAiOutfitGenerateScreenState
               child: FilledButton(
                 onPressed: busy ? null : _saveOutfit,
                 style: FilledButton.styleFrom(
-                  backgroundColor: TarzColors.ink,
-                  foregroundColor: Colors.white,
+                  backgroundColor: c.primaryButtonBg,
+                  foregroundColor: c.primaryButtonFg,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -515,8 +517,8 @@ class _TarzAiOutfitGenerateScreenState
                   ),
                 ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: TarzColors.ink,
-                  side: const BorderSide(color: TarzColors.ink, width: 1.2),
+                  foregroundColor: c.ink,
+                  side: BorderSide(color: c.ink, width: 1.2),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -529,7 +531,7 @@ class _TarzAiOutfitGenerateScreenState
             Icon(
               Icons.auto_awesome_rounded,
               size: 48,
-              color: TarzColors.inkMuted.withValues(alpha: 0.35),
+              color: c.inkMuted.withValues(alpha: 0.35),
             ),
             const SizedBox(height: 12),
             Text(
@@ -538,7 +540,7 @@ class _TarzAiOutfitGenerateScreenState
               style: TextStyle(
                 fontSize: 14,
                 height: 1.4,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
           ],
@@ -548,16 +550,17 @@ class _TarzAiOutfitGenerateScreenState
   }
 
   Widget _thumb(String? url, {double size = 48}) {
+    final c = context.tarzColors;
     final cache = TarzImageCache.px(context, size);
     if (url == null || url.isEmpty) {
       return ColoredBox(
-        color: const Color(0xFFF0F0F0),
+        color: c.fieldBg,
         child: SizedBox(
           width: size,
           height: size,
           child: Icon(
             Icons.checkroom_outlined,
-            color: TarzColors.inkMuted.withValues(alpha: 0.4),
+            color: c.inkMuted.withValues(alpha: 0.4),
           ),
         ),
       );
@@ -569,7 +572,7 @@ class _TarzAiOutfitGenerateScreenState
       fit: BoxFit.cover,
       cacheWidth: cache,
       cacheHeight: cache,
-      errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFF0F0F0)),
+      errorBuilder: (_, __, ___) => ColoredBox(color: c.fieldBg),
     );
   }
 }

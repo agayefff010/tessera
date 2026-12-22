@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/tarz_colors.dart';
 import 'tarz_filter_chip.dart';
 
 /// «Fəsil» — üfüqi kompakt çiplər, çoxlu seçim.
@@ -48,10 +49,10 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF121212),
+        color: context.tarzColors.ink,
       ),
     );
   }

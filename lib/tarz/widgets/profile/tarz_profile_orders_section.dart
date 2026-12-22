@@ -19,15 +19,16 @@ class TarzProfileOrdersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzProfileOrdersSection');
+    final c = context.tarzColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
+        Text(
           'Sifarişlərim',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w600,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         const SizedBox(height: 12),
@@ -39,7 +40,7 @@ class TarzProfileOrdersSection extends StatelessWidget {
         else if (orders.isEmpty)
           DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xFFF7F7F7),
+              color: c.surfaceSubtle,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Padding(
@@ -49,7 +50,7 @@ class TarzProfileOrdersSection extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                  color: c.inkMuted.withValues(alpha: 0.9),
                 ),
               ),
             ),
@@ -57,14 +58,14 @@ class TarzProfileOrdersSection extends StatelessWidget {
         else
           DecoratedBox(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: c.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFEEEEEE)),
+              border: Border.all(color: c.divider),
             ),
             child: Column(
               children: [
                 for (var i = 0; i < orders.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: Color(0xFFEEEEEE)),
+                  if (i > 0) Divider(height: 1, color: c.divider),
                   _OrderTile(order: orders[i]),
                 ],
               ],
@@ -100,7 +101,10 @@ class _OrderTile extends StatelessWidget {
     }
   }
 
-  String _paymentLabel(String raw) {
+  String _paymentLabel(String raw, {required TarzOrderStatus displayStatus}) {
+    if (displayStatus == TarzOrderStatus.cancelled && order.isUnpaid) {
+      return 'Ödəniş edilmədi';
+    }
     final v = raw.toLowerCase();
     if (v.contains('success') || v.contains('paid')) return 'Ödəniş edildi';
     if (v.contains('pending')) return 'Ödəniş gözlənilir';
@@ -110,6 +114,9 @@ class _OrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
+    final displayStatus = order.effectiveStatus;
+    final statusColor = _statusColor(displayStatus);
     return InkWell(
       onTap: () => showOrderTrackingSheet(context, order),
       child: Padding(
@@ -122,10 +129,10 @@ class _OrderTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '#${order.displayId}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ),
@@ -133,15 +140,15 @@ class _OrderTile extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _statusColor(order.status).withValues(alpha: 0.12),
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    order.status.labelAz,
+                    displayStatus.labelAz,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: _statusColor(order.status),
+                      color: statusColor,
                     ),
                   ),
                 ),
@@ -154,7 +161,7 @@ class _OrderTile extends StatelessWidget {
                   : TarzPriceUtils.formatManatSpaced(order.totalManat),
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(height: 4),
@@ -163,12 +170,15 @@ class _OrderTile extends StatelessWidget {
                 order.deliveryMethod.labelAz,
                 if (order.paymentStatus != null &&
                     order.paymentStatus!.trim().isNotEmpty)
-                  _paymentLabel(order.paymentStatus!.trim()),
+                  _paymentLabel(
+                    order.paymentStatus!.trim(),
+                    displayStatus: displayStatus,
+                  ),
                 _formatDate(order.createdAt),
               ].join(' · '),
               style: TextStyle(
                 fontSize: 12,
-                color: TarzColors.inkMuted.withValues(alpha: 0.75),
+                color: c.inkMuted.withValues(alpha: 0.75),
               ),
             ),
           ],

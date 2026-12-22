@@ -237,10 +237,10 @@ class _TarzOutfitsScreenState extends State<TarzOutfitsScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
                       child: Text(
                         'Kombinlərim',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: TarzColors.ink,
+                          color: context.tarzColors.ink,
                         ),
                       ),
                     ),
@@ -333,6 +333,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
       child: Column(
@@ -341,15 +342,15 @@ class _EmptyState extends StatelessWidget {
           Icon(
             Icons.checkroom_outlined,
             size: 56,
-            color: TarzColors.inkMuted.withValues(alpha: 0.35),
+            color: c.inkMuted.withValues(alpha: 0.35),
           ),
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w600,
-              color: TarzColors.ink,
+              color: c.ink,
             ),
           ),
           const SizedBox(height: 8),
@@ -359,7 +360,7 @@ class _EmptyState extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
-              color: TarzColors.inkMuted.withValues(alpha: 0.9),
+              color: c.inkMuted.withValues(alpha: 0.9),
             ),
           ),
           if (actionLabel != null && onAction != null) ...[
@@ -367,8 +368,8 @@ class _EmptyState extends StatelessWidget {
             FilledButton(
               onPressed: onAction,
               style: FilledButton.styleFrom(
-                backgroundColor: TarzColors.ink,
-                foregroundColor: Colors.white,
+                backgroundColor: c.primaryButtonBg,
+                foregroundColor: c.primaryButtonFg,
               ),
               child: Text(actionLabel!),
             ),
@@ -395,28 +396,29 @@ class _AiUsageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     if (loading && usage == null) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: c.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFECECEC)),
+            border: Border.all(color: c.divider),
           ),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                SizedBox(
+                const SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Text(
                   'AI istifadə limiti yüklənir...',
-                  style: TextStyle(fontSize: 13, color: TarzColors.inkMuted),
+                  style: TextStyle(fontSize: 13, color: c.inkMuted),
                 ),
               ],
             ),
@@ -430,9 +432,9 @@ class _AiUsageCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: c.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFECECEC)),
+            border: Border.all(color: c.divider),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -447,7 +449,7 @@ class _AiUsageCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     error!,
-                    style: const TextStyle(fontSize: 12, color: TarzColors.ink),
+                    style: TextStyle(fontSize: 12, color: c.ink),
                   ),
                 ),
                 if (onRetry != null)
@@ -473,12 +475,12 @@ class _AiUsageCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: c.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isDisabled || isExhausted
                 ? const Color(0xFFFFD54F)
-                : const Color(0xFFECECEC),
+                : c.divider,
           ),
         ),
         child: Padding(
@@ -494,13 +496,13 @@ class _AiUsageCard extends StatelessWidget {
                     color: Color(0xFF4A68FF),
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'AI Obraz Generator',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: TarzColors.ink,
+                        color: c.ink,
                       ),
                     ),
                   ),
@@ -509,8 +511,10 @@ class _AiUsageCard extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: isDisabled || isExhausted
-                          ? const Color(0xFFFFF3E0)
-                          : const Color(0xFFE8F5E9),
+                          ? const Color(0xFFE65100)
+                              .withValues(alpha: c.isDark ? 0.2 : 0.1)
+                          : const Color(0xFF2E7D32)
+                              .withValues(alpha: c.isDark ? 0.22 : 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -519,8 +523,12 @@ class _AiUsageCard extends StatelessWidget {
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: isDisabled || isExhausted
-                            ? const Color(0xFFE65100)
-                            : const Color(0xFF2E7D32),
+                            ? (c.isDark
+                                ? const Color(0xFFFFB74D)
+                                : const Color(0xFFE65100))
+                            : (c.isDark
+                                ? const Color(0xFF81C784)
+                                : const Color(0xFF2E7D32)),
                       ),
                     ),
                   ),
@@ -534,7 +542,7 @@ class _AiUsageCard extends StatelessWidget {
                       '$limitLabel: ${usage!.limitCount}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                        color: c.inkMuted.withValues(alpha: 0.95),
                       ),
                     ),
                   ),
@@ -543,7 +551,7 @@ class _AiUsageCard extends StatelessWidget {
                       'İstifadə olunub: ${usage!.usedCount}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                        color: c.inkMuted.withValues(alpha: 0.95),
                       ),
                     ),
                   ),
@@ -551,10 +559,10 @@ class _AiUsageCard extends StatelessWidget {
                     child: Text(
                       'Qalan AI hüququ: ${usage!.remaining}',
                       textAlign: TextAlign.end,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: TarzColors.ink,
+                        color: c.ink,
                       ),
                     ),
                   ),
@@ -655,6 +663,7 @@ class _SavedOutfitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final products = outfit.items.map((e) => e.product).toList();
 
     return Column(
@@ -667,10 +676,10 @@ class _SavedOutfitCard extends StatelessWidget {
                 outfit.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: TarzColors.ink,
+                  color: c.ink,
                 ),
               ),
             ),
@@ -709,9 +718,9 @@ class _SavedOutfitCard extends StatelessWidget {
         const SizedBox(height: 8),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: c.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFECECEC)),
+            border: Border.all(color: c.divider),
           ),
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -743,10 +752,10 @@ class _SavedOutfitCard extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(10),
                                     child: url == null || url.isEmpty
                                         ? ColoredBox(
-                                            color: const Color(0xFFF0F0F0),
+                                            color: c.fieldBg,
                                             child: Icon(
                                               Icons.checkroom_outlined,
-                                              color: TarzColors.inkMuted
+                                              color: c.inkMuted
                                                   .withValues(alpha: 0.4),
                                             ),
                                           )
@@ -756,8 +765,8 @@ class _SavedOutfitCard extends StatelessWidget {
                                             cacheWidth: cache,
                                             cacheHeight: cache,
                                             errorBuilder: (_, __, ___) =>
-                                                const ColoredBox(
-                                              color: Color(0xFFF0F0F0),
+                                                ColoredBox(
+                                              color: c.fieldBg,
                                             ),
                                           ),
                                   ),
@@ -767,9 +776,9 @@ class _SavedOutfitCard extends StatelessWidget {
                                   product.title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10,
-                                    color: TarzColors.ink,
+                                    color: c.ink,
                                   ),
                                 ),
                               ],
@@ -784,7 +793,7 @@ class _SavedOutfitCard extends StatelessWidget {
                     '${outfit.items.length} məhsul',
                     style: TextStyle(
                       fontSize: 13,
-                      color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                      color: c.inkMuted.withValues(alpha: 0.9),
                     ),
                   ),
                 const SizedBox(height: 10),
@@ -792,7 +801,7 @@ class _SavedOutfitCard extends StatelessWidget {
                   '${outfit.items.length} məhsul',
                   style: TextStyle(
                     fontSize: 12,
-                    color: TarzColors.inkMuted.withValues(alpha: 0.85),
+                    color: c.inkMuted.withValues(alpha: 0.85),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -807,9 +816,9 @@ class _SavedOutfitCard extends StatelessWidget {
                         cacheWidth: TarzImageCache.px(context, 360),
                         loadingBuilder: (context, child, progress) {
                           if (progress == null) return child;
-                          return const ColoredBox(
-                            color: Color(0xFFF0F0F0),
-                            child: Center(
+                          return ColoredBox(
+                            color: c.fieldBg,
+                            child: const Center(
                               child: SizedBox(
                                 width: 24,
                                 height: 24,
@@ -819,12 +828,12 @@ class _SavedOutfitCard extends StatelessWidget {
                             ),
                           );
                         },
-                        errorBuilder: (_, __, ___) => const ColoredBox(
-                          color: Color(0xFFF0F0F0),
+                        errorBuilder: (_, __, ___) => ColoredBox(
+                          color: c.fieldBg,
                           child: Center(
                             child: Icon(
                               Icons.broken_image_outlined,
-                              color: TarzColors.inkMuted,
+                              color: c.inkMuted,
                             ),
                           ),
                         ),
@@ -853,8 +862,8 @@ class _SavedOutfitCard extends StatelessWidget {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: TarzColors.ink,
-                      side: const BorderSide(color: TarzColors.ink, width: 1.1),
+                      foregroundColor: c.ink,
+                      side: BorderSide(color: c.ink, width: 1.1),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -883,11 +892,11 @@ class _SavedOutfitCard extends StatelessWidget {
                   ),
                 ] else if (outfit.validProductsWithImagesCount < 3) ...[
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Kombin üçün ən azı 3 şəkilli məhsul tələb olunur.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: TarzColors.inkMuted,
+                      color: c.inkMuted,
                     ),
                   ),
                 ],
@@ -898,7 +907,7 @@ class _SavedOutfitCard extends StatelessWidget {
                     'AI status: ${_aiStatusLabel(outfit.aiImageStatus!)}',
                     style: TextStyle(
                       fontSize: 11,
-                      color: TarzColors.inkMuted.withValues(alpha: 0.8),
+                      color: c.inkMuted.withValues(alpha: 0.8),
                     ),
                   ),
                 ],

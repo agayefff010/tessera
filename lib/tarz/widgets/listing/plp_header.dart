@@ -21,8 +21,9 @@ class PlpHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return ColoredBox(
-      color: Colors.white,
+      color: c.pageBg,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 8, 12),
         child: Row(
@@ -31,7 +32,7 @@ class PlpHeader extends StatelessWidget {
             IconButton(
               onPressed: onBack,
               icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-              style: IconButton.styleFrom(foregroundColor: TarzColors.ink),
+              style: IconButton.styleFrom(foregroundColor: c.ink),
             ),
             Expanded(
               child: Column(
@@ -42,7 +43,7 @@ class PlpHeader extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
-                      color: accentColor ?? TarzColors.ink,
+                      color: accentColor ?? c.ink,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -51,7 +52,7 @@ class PlpHeader extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
-                      color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                      color: c.inkMuted.withValues(alpha: 0.9),
                     ),
                   ),
                 ],
@@ -60,7 +61,7 @@ class PlpHeader extends StatelessWidget {
             IconButton(
               onPressed: onSearch,
               icon: const Icon(Icons.search_rounded, size: 22),
-              style: IconButton.styleFrom(foregroundColor: TarzColors.ink),
+              style: IconButton.styleFrom(foregroundColor: c.ink),
             ),
           ],
         ),

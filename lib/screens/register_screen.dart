@@ -7,12 +7,14 @@ import '../services/api_exception.dart';
 import '../services/auth_service.dart';
 import '../tarz/cart/tarz_cart_controller.dart';
 import '../tarz/orders/tarz_orders_controller.dart';
+import '../tarz/theme/tarz_colors.dart';
 import '../tarz/widgets/hide_when_keyboard_open.dart';
 import '../tarz/widgets/tarz_flash_message.dart';
 import '../tarz/wishlist/tarz_wishlist_controller.dart';
 import '../widgets/register/register_social_button.dart';
 import '../widgets/register/register_social_icons.dart';
 import '../widgets/register/register_underline_field.dart';
+import 'terms_screen.dart';
 
 /// “Register Menu” — Figma üzrə qeydiyyat / sosial giriş ekranı.
 class RegisterScreen extends StatefulWidget {
@@ -30,10 +32,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _authService = AuthService();
   final _newsletter = ValueNotifier<bool>(false);
   final _loading = ValueNotifier<bool>(false);
-
-  static const Color _pageGrey = Color(0xFFF2F2F2);
-  static const Color _barGrey = Color(0xFFE6E6E6);
-  static const Color _charcoal = Color(0xFF2D2D2D);
 
   @override
   void dispose() {
@@ -123,8 +121,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] RegisterScreen');
+    final c = context.tarzColors;
+    final pageBg = c.isDark ? c.pageBg : const Color(0xFFF2F2F2);
+    final barBg = c.isDark ? c.surface : const Color(0xFFE6E6E6);
+
     return Scaffold(
-      backgroundColor: _pageGrey,
+      backgroundColor: pageBg,
       // false → ekran klaviatura ilə sıxılmır / silkələnmir.
       resizeToAvoidBottomInset: false,
       body: SafeArea(
@@ -136,7 +138,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Material(
-                  color: _barGrey,
+                  color: barBg,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -145,9 +147,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Row(
                       children: [
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new_rounded,
                             size: 20,
+                            color: c.ink,
                           ),
                           onPressed: () {
                             if (Navigator.canPop(context)) {
@@ -161,14 +164,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           },
                           tooltip: 'Geri',
                         ),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Register Menu',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
-                              color: Color(0xFF5C5C5C),
+                              color: c.inkMuted,
                             ),
                           ),
                         ),
@@ -183,19 +186,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     child: ColoredBox(
-                      color: Colors.white,
+                      color: c.surface,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Daxil olun və ya hesab yaradın',
                               style: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w600,
                                 height: 1.2,
-                                color: Color(0xFF121212),
+                                color: c.ink,
                               ),
                             ),
                             const SizedBox(height: 36),
@@ -232,8 +235,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             const SizedBox(height: 28),
                             _LegalConsentText(
-                              onTerms: () => _toast('İstifadə şərtləri'),
-                              onPrivacy: () => _toast('Məxfilik siyasəti'),
+                              onTerms: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (context) => const TermsScreen(),
+                                  ),
+                                );
+                              },
+                              onPrivacy: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (context) => const TermsScreen(),
+                                  ),
+                                );
+                              },
                             ),
                             const SizedBox(height: 20),
                             _NewsletterOptIn(listenable: _newsletter),
@@ -246,8 +263,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   height: 56,
                                   child: FilledButton(
                                     style: FilledButton.styleFrom(
-                                      backgroundColor: _charcoal,
-                                      foregroundColor: Colors.white,
+                                      backgroundColor: c.primaryButtonBg,
+                                      foregroundColor: c.primaryButtonFg,
                                       shape: RoundedRectangleBorder(
                                         borderRadius:
                                             BorderRadius.circular(999),
@@ -257,12 +274,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     onPressed:
                                         isLoading ? null : _submitRegister,
                                     child: isLoading
-                                        ? const SizedBox(
+                                        ? SizedBox(
                                             width: 22,
                                             height: 22,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
-                                              color: Colors.white,
+                                              color: c.primaryButtonFg,
                                             ),
                                           )
                                         : const Text(
@@ -277,11 +294,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               },
                             ),
                             const SizedBox(height: 22),
-                            const Center(
+                            Center(
                               child: Text(
                                 'yaxud',
                                 style: TextStyle(
-                                  color: Color(0xFF6B6B6B),
+                                  color: c.inkMuted,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -313,12 +330,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               leading: RegisterSocialIcons.apple(),
                               onPressed: () => _toast('Apple'),
                             ),
-                            const SizedBox(height: 14),
-                            RegisterSocialButton(
-                              label: 'Facebook ilə daxil ol',
-                              leading: RegisterSocialIcons.facebook(),
-                              onPressed: () => _toast('Facebook'),
-                            ),
                             // Yalnız spacer viewInsets oxuyur — TextField-lər yox.
                             const KeyboardBottomSpacer(extra: 28),
                           ],
@@ -344,6 +355,7 @@ class _NewsletterOptIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] RegisterScreen._NewsletterOptIn');
+    final c = context.tarzColors;
     return ValueListenableBuilder<bool>(
       valueListenable: listenable,
       builder: (context, value, _) {
@@ -356,19 +368,22 @@ class _NewsletterOptIn extends StatelessWidget {
               child: Checkbox(
                 value: value,
                 onChanged: (v) => listenable.value = v ?? false,
+                activeColor: c.primaryButtonBg,
+                checkColor: c.primaryButtonFg,
+                side: BorderSide(color: c.border),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 visualDensity: VisualDensity.compact,
               ),
             ),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
                 'Yeni imtiyazlar və sevimli brendlərin kolleksiyalarını '
                 'qaçırmamaq üçün bülletenə abunə olun.',
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.5,
-                  color: Color(0xFF3D3D3D),
+                  color: c.inkSecondary,
                 ),
               ),
             ),
@@ -424,17 +439,18 @@ class _LegalConsentTextState extends State<_LegalConsentText> {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] RegisterScreen._LegalConsentText');
-    const base = TextStyle(
+    final c = context.tarzColors;
+    final base = TextStyle(
       fontSize: 13,
       height: 1.5,
-      color: Color(0xFF5C5C5C),
+      color: c.inkMuted,
     );
     final link = TextStyle(
       fontSize: 13,
       height: 1.5,
-      color: const Color(0xFF121212),
+      color: c.ink,
       decoration: TextDecoration.underline,
-      decorationColor: Colors.black.withValues(alpha: 0.6),
+      decorationColor: c.ink.withValues(alpha: 0.6),
     );
 
     return RichText(

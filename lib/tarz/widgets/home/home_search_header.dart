@@ -16,11 +16,11 @@ class HomeSearchHeader extends StatelessWidget {
   final VoidCallback onNotificationTap;
   final VoidCallback onCartTap;
 
-  static const Color _fieldBg = Color(0xFFF2F2EF);
   static const double _size = 48;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     debugPrint(
       'HomeSearchHeader ${DateTime.now().millisecondsSinceEpoch}',
     );
@@ -31,7 +31,7 @@ class HomeSearchHeader extends StatelessWidget {
         children: [
           Expanded(
             child: Material(
-              color: _fieldBg,
+              color: c.fieldBg,
               borderRadius: BorderRadius.circular(999),
               child: InkWell(
                 onTap: onSearchTap,
@@ -44,14 +44,14 @@ class HomeSearchHeader extends StatelessWidget {
                       Icon(
                         Icons.search_rounded,
                         size: 22,
-                        color: TarzColors.inkMuted.withValues(alpha: 0.7),
+                        color: c.inkMuted.withValues(alpha: 0.7),
                       ),
                       const SizedBox(width: 10),
                       Text(
                         'Məhsul və ya brend',
                         style: TextStyle(
                           fontSize: 14,
-                          color: TarzColors.inkMuted.withValues(alpha: 0.85),
+                          color: c.inkMuted.withValues(alpha: 0.85),
                         ),
                       ),
                     ],
@@ -61,17 +61,17 @@ class HomeSearchHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          _circleIcon(Icons.notifications_none_rounded, onNotificationTap),
+          _circleIcon(c, Icons.notifications_none_rounded, onNotificationTap),
           const SizedBox(width: 8),
-          _circleCart(onCartTap),
+          _circleCart(c, onCartTap),
         ],
       ),
     );
   }
 
-  Widget _circleIcon(IconData icon, VoidCallback onTap) {
+  Widget _circleIcon(TarzThemeColors c, IconData icon, VoidCallback onTap) {
     return Material(
-      color: _fieldBg,
+      color: c.fieldBg,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
@@ -83,7 +83,7 @@ class HomeSearchHeader extends StatelessWidget {
             child: Icon(
               icon,
               size: 22,
-              color: TarzColors.ink.withValues(alpha: 0.75),
+              color: c.ink.withValues(alpha: 0.78),
             ),
           ),
         ),
@@ -91,9 +91,9 @@ class HomeSearchHeader extends StatelessWidget {
     );
   }
 
-  Widget _circleCart(VoidCallback onTap) {
+  Widget _circleCart(TarzThemeColors c, VoidCallback onTap) {
     return Material(
-      color: _fieldBg,
+      color: c.fieldBg,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(

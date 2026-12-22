@@ -18,7 +18,7 @@ Future<TarzProductPreview?> showOutfitReplaceSheet(
   return showModalBottomSheet<TarzProductPreview>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.tarzColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -164,6 +164,7 @@ class _OutfitReplaceSheetState extends State<_OutfitReplaceSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final height = MediaQuery.sizeOf(context).height * 0.72;
     final title = TarzOutfitRoleLabels.titleAz(widget.item.role);
 
@@ -178,7 +179,7 @@ class _OutfitReplaceSheetState extends State<_OutfitReplaceSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFE0E0E0),
+                color: c.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -190,16 +191,16 @@ class _OutfitReplaceSheetState extends State<_OutfitReplaceSheet> {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: Icon(Icons.close_rounded, color: c.ink),
                 ),
               ],
             ),
@@ -212,7 +213,7 @@ class _OutfitReplaceSheetState extends State<_OutfitReplaceSheet> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                color: c.inkMuted.withValues(alpha: 0.95),
               ),
             ),
           ),
@@ -245,7 +246,7 @@ class _OutfitReplaceSheetState extends State<_OutfitReplaceSheet> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                  color: context.tarzColors.inkMuted.withValues(alpha: 0.95),
                 ),
               ),
               const SizedBox(height: 12),
@@ -290,11 +291,12 @@ class _ReplaceProductTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final url = product.imageUrl;
     final cache = TarzImageCache.px(context, 180);
 
     return Material(
-      color: const Color(0xFFF7F7F7),
+      color: c.surfaceSubtle,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -304,14 +306,14 @@ class _ReplaceProductTile extends StatelessWidget {
           children: [
             Expanded(
               child: url == null || url.isEmpty
-                  ? const ColoredBox(color: Color(0xFFECECEC))
+                  ? ColoredBox(color: c.fieldBg)
                   : Image.network(
                       url,
                       fit: BoxFit.cover,
                       cacheWidth: cache,
                       cacheHeight: cache,
                       errorBuilder: (_, __, ___) =>
-                          const ColoredBox(color: Color(0xFFECECEC)),
+                          ColoredBox(color: c.fieldBg),
                     ),
             ),
             Padding(
@@ -323,20 +325,20 @@ class _ReplaceProductTile extends StatelessWidget {
                     product.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                       height: 1.25,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     product.priceLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ],

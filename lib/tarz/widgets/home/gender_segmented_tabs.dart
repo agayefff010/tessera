@@ -17,15 +17,14 @@ class GenderSegmentedTabs extends StatelessWidget {
   final int? selectedIndex;
   final ValueChanged<int> onSelected;
 
-  static const Color _track = Color(0xFFF2F2EF);
-
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: _track,
+          color: c.fieldBg,
           borderRadius: BorderRadius.circular(999),
         ),
         child: SizedBox(
@@ -52,7 +51,7 @@ class GenderSegmentedTabs extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                          color: sel ? Colors.white : TarzColors.inkMuted,
+                          color: sel ? Colors.white : c.inkMuted,
                         ),
                       ),
                     ),

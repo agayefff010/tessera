@@ -18,8 +18,9 @@ class ProductDetailsRelatedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Material(
-      color: Colors.white,
+      color: c.surface,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -28,7 +29,7 @@ class ProductDetailsRelatedCard extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 3 / 4,
-              child: _image(),
+              child: _image(c),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
@@ -42,7 +43,7 @@ class ProductDetailsRelatedCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 10,
-                        color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                        color: c.inkMuted.withValues(alpha: 0.9),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -54,7 +55,7 @@ class ProductDetailsRelatedCard extends StatelessWidget {
                           product.originalPriceLabel!,
                           style: TextStyle(
                             fontSize: 10,
-                            color: TarzColors.inkMuted,
+                            color: c.inkMuted,
                             decoration: TextDecoration.lineThrough,
                           ),
                         ),
@@ -62,10 +63,10 @@ class ProductDetailsRelatedCard extends StatelessWidget {
                       ],
                       Text(
                         product.priceLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: TarzColors.ink,
+                          color: c.ink,
                         ),
                       ),
                       if (product.badgeLabel != null) ...[
@@ -95,10 +96,10 @@ class ProductDetailsRelatedCard extends StatelessWidget {
                     product.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color: TarzColors.ink,
+                      color: c.ink,
                       height: 1.25,
                     ),
                   ),
@@ -111,22 +112,26 @@ class ProductDetailsRelatedCard extends StatelessWidget {
     );
   }
 
-  Widget _image() {
+  Widget _image(TarzThemeColors c) {
     if (product.imageAsset != null && product.imageAsset!.isNotEmpty) {
       return Image.asset(
         product.imageAsset!,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _placeholder(),
+        errorBuilder: (_, __, ___) => _placeholder(c),
       );
     }
-    return _placeholder();
+    return _placeholder(c);
   }
 
-  Widget _placeholder() {
-    return const ColoredBox(
-      color: Color(0xFFF0EFEC),
+  Widget _placeholder(TarzThemeColors c) {
+    return ColoredBox(
+      color: c.fieldBg,
       child: Center(
-        child: Icon(Icons.checkroom_outlined, color: Colors.black26, size: 28),
+        child: Icon(
+          Icons.checkroom_outlined,
+          color: c.inkMuted.withValues(alpha: 0.45),
+          size: 28,
+        ),
       ),
     );
   }

@@ -28,6 +28,7 @@ class ProductDetailsReviewsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final reviews = result.reviews;
     final avg = result.averageRating;
     final count = result.totalReviews;
@@ -35,7 +36,7 @@ class ProductDetailsReviewsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 1, thickness: 1, color: Color(0xFFE8E8E8)),
+        Divider(height: 1, thickness: 1, color: c.divider),
         InkWell(
           onTap: onSeeAll,
           child: Padding(
@@ -48,10 +49,10 @@ class ProductDetailsReviewsSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Rəylər ($count)',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ),
@@ -66,10 +67,10 @@ class ProductDetailsReviewsSection extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     avg.toStringAsFixed(1),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ],
@@ -92,18 +93,17 @@ class ProductDetailsReviewsSection extends StatelessWidget {
                     label: const Text('Yalnız şəkil'),
                     selected: imagesOnly,
                     onSelected: loading ? null : onImagesOnlyChanged,
-                    selectedColor: TarzColors.ink.withValues(alpha: 0.1),
-                    checkmarkColor: TarzColors.ink,
+                    selectedColor: c.ink.withValues(alpha: 0.14),
+                    checkmarkColor: c.ink,
                     labelStyle: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: TarzColors.ink.withValues(alpha: 0.9),
+                      color: c.ink.withValues(alpha: 0.9),
                     ),
                     side: BorderSide(
-                      color:
-                          imagesOnly ? TarzColors.ink : const Color(0xFFE0E0E0),
+                      color: imagesOnly ? c.ink : c.border,
                     ),
-                    backgroundColor: Colors.white,
+                    backgroundColor: c.surface,
                     showCheckmark: true,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     visualDensity: VisualDensity.compact,
@@ -113,7 +113,7 @@ class ProductDetailsReviewsSection extends StatelessWidget {
                   TextButton(
                     onPressed: loading ? null : onWriteReview,
                     style: TextButton.styleFrom(
-                      foregroundColor: TarzColors.ink,
+                      foregroundColor: c.ink,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -143,12 +143,12 @@ class ProductDetailsReviewsSection extends StatelessWidget {
                   : 'Hələ rəy yoxdur',
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
           ),
         if (reviews.isNotEmpty) ...[
-          const Divider(height: 1, thickness: 1, color: Color(0xFFE8E8E8)),
+          Divider(height: 1, thickness: 1, color: c.divider),
           ...reviews.map((review) => _ReviewTile(review: review)),
         ],
       ],
@@ -193,6 +193,7 @@ class _ReviewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         TarzSpacing.md,
@@ -208,10 +209,10 @@ class _ReviewTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   review.authorLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: TarzColors.ink,
+                    color: c.ink,
                   ),
                 ),
               ),
@@ -219,7 +220,7 @@ class _ReviewTile extends StatelessWidget {
                 review.dateLabel,
                 style: TextStyle(
                   fontSize: 12,
-                  color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                  color: c.inkMuted.withValues(alpha: 0.9),
                 ),
               ),
             ],
@@ -233,7 +234,7 @@ class _ReviewTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 height: 1.45,
-                color: TarzColors.ink.withValues(alpha: 0.8),
+                color: c.ink.withValues(alpha: 0.8),
               ),
             ),
           ],
@@ -263,9 +264,9 @@ class _ReviewTile extends StatelessWidget {
                         fit: BoxFit.cover,
                         cacheWidth: cache,
                         cacheHeight: cache,
-                        errorBuilder: (_, __, ___) => const ColoredBox(
-                          color: Color(0xFFF0F0F0),
-                          child: SizedBox(width: 64, height: 64),
+                        errorBuilder: (_, __, ___) => ColoredBox(
+                          color: c.fieldBg,
+                          child: const SizedBox(width: 64, height: 64),
                         ),
                       ),
                     ),
@@ -275,7 +276,7 @@ class _ReviewTile extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFE8E8E8)),
+          Divider(height: 1, thickness: 1, color: c.divider),
         ],
       ),
     );

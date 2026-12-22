@@ -14,8 +14,9 @@ class TarzCartStickyCheckout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzCartStickyCheckout');
+    final c = context.tarzColors;
     return ColoredBox(
-      color: Colors.white,
+      color: c.pageBg,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -26,8 +27,8 @@ class TarzCartStickyCheckout extends StatelessWidget {
             child: FilledButton(
               onPressed: onCheckout,
               style: FilledButton.styleFrom(
-                backgroundColor: TarzColors.ink,
-                foregroundColor: Colors.white,
+                backgroundColor: c.primaryButtonBg,
+                foregroundColor: c.primaryButtonFg,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(999),

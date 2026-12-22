@@ -310,7 +310,7 @@ class _TarzHomeScreenState extends State<TarzHomeScreen> {
     debugPrint('[rebuild] TarzHomeScreen');
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: Colors.white,
+      backgroundColor: context.tarzColors.pageBg,
       drawer: TarzHomeDrawer(
         selectedGenderIndex: _categoryIndex,
         onGenderSelected: _onCatalogueGenderChanged,
@@ -341,7 +341,7 @@ class _TarzHomeScreenState extends State<TarzHomeScreen> {
             child: Column(
               children: [
                 ColoredBox(
-                  color: Colors.white,
+                  color: context.tarzColors.pageBg,
                   child: Column(
                     children: [
                       HomeSearchHeader(
@@ -385,7 +385,7 @@ class _TarzHomeScreenState extends State<TarzHomeScreen> {
                               if (_homeError != null)
                                 SliverToBoxAdapter(
                                   child: Material(
-                                    color: TarzColors.surface,
+                                    color: context.tarzColors.surface,
                                     child: ListTile(
                                       leading:
                                           const Icon(Icons.cloud_off_outlined),

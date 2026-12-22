@@ -29,6 +29,7 @@ class TarzCartItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzCartItemTile(${item.id})');
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       child: Row(
@@ -44,7 +45,7 @@ class TarzCartItemTile extends StatelessWidget {
                     fit: BoxFit.cover,
                     cacheWidth: TarzImageCache.px(context, _imageWidth),
                     cacheHeight: TarzImageCache.px(context, _imageHeight),
-                    errorBuilder: (_, __, ___) => _imagePlaceholder(),
+                    errorBuilder: (_, __, ___) => _imagePlaceholder(c),
                   )
                 : item.imageAsset.isNotEmpty
                     ? Image.asset(
@@ -54,9 +55,9 @@ class TarzCartItemTile extends StatelessWidget {
                         fit: BoxFit.cover,
                         cacheWidth: TarzImageCache.px(context, _imageWidth),
                         cacheHeight: TarzImageCache.px(context, _imageHeight),
-                        errorBuilder: (_, __, ___) => _imagePlaceholder(),
+                        errorBuilder: (_, __, ___) => _imagePlaceholder(c),
                       )
-                    : _imagePlaceholder(),
+                    : _imagePlaceholder(c),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -67,10 +68,10 @@ class TarzCartItemTile extends StatelessWidget {
                   item.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
-                    color: TarzColors.ink,
+                    color: c.ink,
                     height: 1.35,
                   ),
                 ),
@@ -79,16 +80,16 @@ class TarzCartItemTile extends StatelessWidget {
                   item.brand,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF2D2D2D),
+                    color: c.inkSecondary,
                   ),
                 ),
                 const SizedBox(height: 10),
-                _priceRow(),
+                _priceRow(c),
                 const SizedBox(height: 12),
-                _actionRow(),
+                _actionRow(c),
               ],
             ),
           ),
@@ -97,7 +98,7 @@ class TarzCartItemTile extends StatelessWidget {
     );
   }
 
-  Widget _priceRow() {
+  Widget _priceRow(TarzThemeColors c) {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 8,
@@ -110,16 +111,16 @@ class TarzCartItemTile extends StatelessWidget {
             ),
             style: TextStyle(
               fontSize: 13,
-              color: TarzColors.inkMuted.withValues(alpha: 0.85),
+              color: c.inkMuted.withValues(alpha: 0.85),
               decoration: TextDecoration.lineThrough,
             ),
           ),
         Text(
           TarzPriceUtils.formatManatSpaced(item.priceManat),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         if (item.badgeLabel != null)
@@ -144,33 +145,35 @@ class TarzCartItemTile extends StatelessWidget {
     );
   }
 
-  Widget _actionRow() {
+  Widget _actionRow(TarzThemeColors c) {
     return Row(
       children: [
         _iconButton(
           icon: Icons.favorite_border_rounded,
           onTap: onFavorite,
+          color: c.inkMuted,
         ),
         const SizedBox(width: 16),
         _iconButton(
           icon: Icons.delete_outline_rounded,
           onTap: onRemove,
+          color: c.inkMuted,
         ),
         const Spacer(),
-        _quantityStepper(),
+        _quantityStepper(c),
       ],
     );
   }
 
-  Widget _quantityStepper() {
+  Widget _quantityStepper(TarzThemeColors c) {
     final canDecrement = item.quantity > 1 && onDecrement != null;
     final canIncrement = onIncrement != null;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F5),
+        color: c.background,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: TarzColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -180,6 +183,7 @@ class TarzCartItemTile extends StatelessWidget {
             enabled: canDecrement,
             semanticLabel: 'Sayını azalt',
             onTap: canDecrement ? onDecrement : null,
+            c: c,
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 26),
@@ -188,10 +192,10 @@ class TarzCartItemTile extends StatelessWidget {
               child: Text(
                 '${item.quantity}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: TarzColors.ink,
+                  color: c.ink,
                 ),
               ),
             ),
@@ -201,6 +205,7 @@ class TarzCartItemTile extends StatelessWidget {
             enabled: canIncrement,
             semanticLabel: 'Sayını artır',
             onTap: canIncrement ? onIncrement : null,
+            c: c,
           ),
         ],
       ),
@@ -211,6 +216,7 @@ class TarzCartItemTile extends StatelessWidget {
     required IconData icon,
     required bool enabled,
     required String semanticLabel,
+    required TarzThemeColors c,
     VoidCallback? onTap,
   }) {
     return Semantics(
@@ -227,8 +233,8 @@ class TarzCartItemTile extends StatelessWidget {
             icon,
             size: 16,
             color: enabled
-                ? TarzColors.ink
-                : TarzColors.inkMuted.withValues(alpha: 0.35),
+                ? c.ink
+                : c.inkMuted.withValues(alpha: 0.35),
           ),
         ),
       ),
@@ -237,6 +243,7 @@ class TarzCartItemTile extends StatelessWidget {
 
   Widget _iconButton({
     required IconData icon,
+    required Color color,
     VoidCallback? onTap,
   }) {
     return InkWell(
@@ -247,17 +254,17 @@ class TarzCartItemTile extends StatelessWidget {
         child: Icon(
           icon,
           size: 22,
-          color: const Color(0xFF6B6B6B),
+          color: color,
         ),
       ),
     );
   }
 
-  Widget _imagePlaceholder() {
-    return const SizedBox(
+  Widget _imagePlaceholder(TarzThemeColors c) {
+    return SizedBox(
       width: _imageWidth,
       height: _imageHeight,
-      child: ColoredBox(color: Color(0xFFF0F0F0)),
+      child: ColoredBox(color: c.fieldBg),
     );
   }
 }

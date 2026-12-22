@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/tarz_product_assets.dart';
+import '../../theme/tarz_colors.dart';
 import '../../theme/tarz_spacing.dart';
 import '../../utils/tarz_image_cache.dart';
 import '../../wishlist/tarz_wishlist_controller.dart';
@@ -53,8 +54,9 @@ class ProductDetailsGallery extends StatelessWidget {
     final statusBarH = MediaQuery.paddingOf(context).top;
     final imageTop = statusBarH + 10.0;
 
+    final c = context.tarzColors;
     return ColoredBox(
-      color: Colors.white,
+      color: c.pageBg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -131,11 +133,9 @@ class ProductDetailsGallery extends StatelessWidget {
                         width: thumbnailSize,
                         height: thumbnailSize,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: c.surface,
                           border: Border.all(
-                            color: selected
-                                ? const Color(0xFF121212)
-                                : const Color(0xFFE0E0E0),
+                            color: selected ? c.ink : c.border,
                             width: selected ? 1.5 : 1,
                           ),
                         ),
@@ -209,16 +209,23 @@ class ProductDetailsGallery extends StatelessWidget {
           cacheWidth: cache,
           cacheHeight: cache,
           errorBuilder: (_, __, ___) =>
-              const ColoredBox(color: Color(0xFFF5F5F5)),
+              ColoredBox(color: context.tarzColors.fieldBg),
         );
       },
     );
   }
 
   Widget _placeholder() {
-    return const ColoredBox(
-      color: Color(0xFFF0F0F0),
-      child: Center(child: Icon(Icons.image_not_supported_outlined)),
+    return Builder(
+      builder: (context) => ColoredBox(
+        color: context.tarzColors.fieldBg,
+        child: Center(
+          child: Icon(
+            Icons.image_not_supported_outlined,
+            color: context.tarzColors.inkMuted,
+          ),
+        ),
+      ),
     );
   }
 }

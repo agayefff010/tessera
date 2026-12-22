@@ -10,6 +10,7 @@ import '../../models/plp_category_option.dart';
 import '../../models/product_filter_state.dart';
 import '../../models/tarz_children_catalogue_block.dart';
 import '../../models/tarz_product_preview.dart';
+import '../../theme/tarz_colors.dart';
 import '../../../services/api_exception.dart';
 import '../catalogue/children_catalogue_section.dart';
 import '../catalogue/gender_selector.dart';
@@ -299,7 +300,7 @@ class _HomeGenderListingSectionState extends State<HomeGenderListingSection> {
   Widget build(BuildContext context) {
     debugPrint('[rebuild] HomeGenderListingSection');
     return ColoredBox(
-      color: const Color(0xFFFAFAFA),
+      color: context.tarzColors.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -424,7 +425,7 @@ class _InlineListingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.white,
+      color: context.tarzColors.pageBg,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 16, 8),
         child: Row(
@@ -461,7 +462,7 @@ class _InlineListingToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.white,
+      color: context.tarzColors.pageBg,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: Row(
@@ -502,7 +503,7 @@ class _ToolbarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: context.tarzColors.pageBg,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),

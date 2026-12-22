@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../routes/app_routes.dart';
 import '../../cart/tarz_price_utils.dart';
+import '../../data/product_repository.dart';
 import '../../models/tarz_order.dart';
+import '../../orders/tarz_orders_controller.dart';
 import '../../theme/tarz_colors.dart';
 import '../../theme/tarz_spacing.dart';
+import '../../utils/tarz_image_cache.dart';
 
 /// Tracking status stages for the progress bar.
 enum OrderTrackingStatus {
@@ -86,6 +90,12 @@ class _StatusInfo {
     description: 'Bu sifariş ləğv olunub.',
     icon: Icons.cancel_outlined,
   );
+
+  static const cancelledUnpaid = _StatusInfo(
+    title: 'Sifariş ləğv edildi',
+    description: 'Ödəniş tamamlanmadığı üçün sifariş ləğv edildi.',
+    icon: Icons.cancel_outlined,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -113,13 +123,101 @@ void showOrderTrackingSheet(BuildContext context, TarzOrder order) {
 // ---------------------------------------------------------------------------
 
 /// Reusable order tracking bottom sheet content.
-class OrderTrackingBottomSheet extends StatelessWidget {
+class OrderTrackingBottomSheet extends StatefulWidget {
   const OrderTrackingBottomSheet({super.key, required this.order});
 
   final TarzOrder order;
 
+  @override
+  State<OrderTrackingBottomSheet> createState() =>
+      _OrderTrackingBottomSheetState();
+}
+
+class _OrderTrackingBottomSheetState extends State<OrderTrackingBottomSheet> {
+  late TarzOrder _order;
+  bool _loadingDetails = false;
+  late final ProductRepository _productRepository;
+
   OrderTrackingStatus? get _trackingStage =>
-      OrderTrackingStatus.fromOrder(order.status);
+      OrderTrackingStatus.fromOrder(_order.effectiveStatus);
+
+  @override
+  void initState() {
+    super.initState();
+    _order = widget.order;
+    _productRepository = ProductRepository();
+    _loadDetailsIfNeeded();
+  }
+
+  @override
+  void dispose() {
+    _productRepository.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadDetailsIfNeeded() async {
+    if (widget.order.fromBackend &&
+        widget.order.id.isNotEmpty &&
+        _order.items.isEmpty) {
+      _loadingDetails = true;
+      try {
+        final fetched = await TarzOrdersController.instance.service
+            .fetchOrderById(widget.order.id);
+        if (!mounted) return;
+        if (fetched != null) {
+          setState(() => _order = fetched);
+        }
+      } catch (_) {
+        // Detalları yükləmək alınmasa mövcud xülasə göstərilir.
+      } finally {
+        if (mounted) {
+          setState(() => _loadingDetails = false);
+        }
+      }
+    }
+    await _enrichMissingThumbnails();
+  }
+
+  Future<void> _enrichMissingThumbnails() async {
+    final missingIds = _order.items
+        .where((item) =>
+            item.productId.trim().isNotEmpty &&
+            (item.imageUrl == null || item.imageUrl!.trim().isEmpty))
+        .map((item) => item.productId.trim())
+        .toSet();
+    if (missingIds.isEmpty) return;
+
+    for (final productId in missingIds) {
+      if (!mounted) return;
+      try {
+        final detail = await _productRepository.fetchProductDetail(productId);
+        if (!mounted) return;
+        final imageUrl = detail.imageUrls
+            .map((u) => u.trim())
+            .firstWhere((u) => u.isNotEmpty, orElse: () => '');
+        final resolvedUrl = imageUrl.isNotEmpty
+            ? imageUrl
+            : (detail.preview.imageUrl?.trim() ?? '');
+        if (resolvedUrl.isEmpty) continue;
+
+        var changed = false;
+        final updatedItems = _order.items.map((item) {
+          if (item.productId.trim() == productId &&
+              (item.imageUrl == null || item.imageUrl!.trim().isEmpty)) {
+            changed = true;
+            return item.copyWith(imageUrl: resolvedUrl);
+          }
+          return item;
+        }).toList(growable: false);
+
+        if (changed && mounted) {
+          setState(() => _order = _order.copyWith(items: updatedItems));
+        }
+      } catch (_) {
+        // Şəkil tapılmasa fallback ikon qalır.
+      }
+    }
+  }
 
   // ── helpers ──────────────────────────────────────────────────────────────
   String _formatDate(DateTime dt) {
@@ -133,7 +231,7 @@ class OrderTrackingBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final stage = _trackingStage;
     final info = stage == null
-        ? _StatusInfo.cancelled
+        ? (_order.isUnpaid ? _StatusInfo.cancelledUnpaid : _StatusInfo.cancelled)
         : _StatusInfo.forStage(stage);
     final bottomPad = MediaQuery.of(context).viewPadding.bottom;
 
@@ -141,9 +239,9 @@ class OrderTrackingBottomSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: context.tarzColors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -159,7 +257,7 @@ class OrderTrackingBottomSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // header
-                  _Header(order: order, formatDate: _formatDate),
+                  _Header(order: _order, formatDate: _formatDate),
 
                   const SizedBox(height: 28),
 
@@ -174,12 +272,15 @@ class OrderTrackingBottomSheet extends StatelessWidget {
                   const SizedBox(height: 24),
 
                   // product info
-                  _ProductInfoSection(order: order),
+                  _ProductInfoSection(
+                    order: _order,
+                    loadingDetails: _loadingDetails,
+                  ),
 
                   const SizedBox(height: 20),
 
                   // delivery info
-                  _DeliveryInfoSection(order: order),
+                  _DeliveryInfoSection(order: _order),
 
                   const SizedBox(height: 28),
 
@@ -211,7 +312,7 @@ class _DragHandle extends StatelessWidget {
           width: 40,
           height: 4,
           decoration: BoxDecoration(
-            color: const Color(0xFFD9D9D9),
+            color: context.tarzColors.border,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -230,6 +331,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(
@@ -237,13 +339,13 @@ class _Header extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Sifarişin vəziyyəti',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: TarzColors.ink,
+                    color: c.ink,
                   ),
                 ),
               ),
@@ -258,7 +360,7 @@ class _Header extends StatelessWidget {
                     child: Icon(
                       Icons.close_rounded,
                       size: 22,
-                      color: TarzColors.inkMuted.withValues(alpha: 0.7),
+                      color: c.inkMuted.withValues(alpha: 0.7),
                     ),
                   ),
                 ),
@@ -273,7 +375,7 @@ class _Header extends StatelessWidget {
             ].join(' · '),
             style: TextStyle(
               fontSize: 13,
-              color: TarzColors.inkMuted.withValues(alpha: 0.8),
+              color: c.inkMuted.withValues(alpha: 0.8),
             ),
           ),
         ],
@@ -311,8 +413,8 @@ class _ProgressBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 300),
                     height: 2.5,
                     color: i < activeIdx || allDone
-                        ? TarzColors.ink
-                        : const Color(0xFFE0E0E0),
+                        ? context.tarzColors.ink
+                        : context.tarzColors.border,
                   ),
                 ),
             ],
@@ -336,6 +438,7 @@ class _StepCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final filled = isCompleted || isActive;
     const size = 44.0;
     const iconSize = 20.0;
@@ -350,15 +453,15 @@ class _StepCircle extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: filled ? TarzColors.ink : const Color(0xFFF0F0F0),
+            color: filled ? c.primaryButtonBg : c.fieldBg,
           ),
           child: Center(
             child: isCompleted
-                ? const Icon(Icons.check_rounded, size: iconSize, color: Colors.white)
+                ? Icon(Icons.check_rounded, size: iconSize, color: c.primaryButtonFg)
                 : Icon(
                     stage.icon,
                     size: iconSize,
-                    color: filled ? Colors.white : const Color(0xFFB0B0B0),
+                    color: filled ? c.primaryButtonFg : c.navInactive,
                   ),
           ),
         ),
@@ -368,7 +471,7 @@ class _StepCircle extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: filled ? FontWeight.w600 : FontWeight.w500,
-            color: filled ? TarzColors.ink : const Color(0xFFB0B0B0),
+            color: filled ? c.ink : c.navInactive,
           ),
         ),
       ],
@@ -385,9 +488,10 @@ class _StatusInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F5),
+        color: c.background,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Padding(
@@ -399,10 +503,10 @@ class _StatusInfoCard extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: c.surface,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(info.icon, size: 22, color: TarzColors.ink),
+              child: Icon(info.icon, size: 22, color: c.ink),
             ),
             const SizedBox(width: TarzSpacing.sm),
             Expanded(
@@ -411,10 +515,10 @@ class _StatusInfoCard extends StatelessWidget {
                 children: [
                   Text(
                     info.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -423,7 +527,7 @@ class _StatusInfoCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,
-                      color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                      color: c.inkMuted.withValues(alpha: 0.9),
                     ),
                   ),
                 ],
@@ -439,88 +543,254 @@ class _StatusInfoCard extends StatelessWidget {
 // ── product info section ───────────────────────────────────────────────────
 
 class _ProductInfoSection extends StatelessWidget {
-  const _ProductInfoSection({required this.order});
+  const _ProductInfoSection({
+    required this.order,
+    this.loadingDetails = false,
+  });
 
   final TarzOrder order;
+  final bool loadingDetails;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
+    final items = order.items;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Məhsullar',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: TarzColors.ink,
-          ),
+        Row(
+          children: [
+            Text(
+              'Məhsullar',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: c.ink,
+              ),
+            ),
+            if (loadingDetails) ...[
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: c.inkMuted,
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 12),
         DecoratedBox(
           decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFFEEEEEE)),
+            border: Border.all(color: c.divider),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                // thumbnail placeholder
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F0),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.checkroom_rounded,
-                      size: 24,
-                      color: Color(0xFFB0B0B0),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: items.isNotEmpty
+                ? Column(
                     children: [
-                      Text(
-                        order.itemCount > 1
-                            ? '${order.itemCount} məhsul'
-                            : '1 məhsul',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: TarzColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Say: ${order.itemCount}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: TarzColors.inkMuted.withValues(alpha: 0.8),
-                        ),
-                      ),
+                      for (var i = 0; i < items.length; i++) ...[
+                        if (i > 0) Divider(height: 1, color: c.divider),
+                        _OrderItemRow(item: items[i]),
+                      ],
                     ],
+                  )
+                : _OrderSummaryRow(order: order),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _OrderItemRow extends StatelessWidget {
+  const _OrderItemRow({required this.item});
+
+  final TarzOrderItem item;
+
+  String _subtitle() {
+    final qty = item.quantity > 0 ? item.quantity : 1;
+    final parts = <String>['Say: $qty'];
+    final size = item.size?.trim();
+    if (size != null && size.isNotEmpty) parts.add(size);
+    final color = item.color?.trim();
+    if (color != null && color.isNotEmpty) parts.add(color);
+    return parts.join(' · ');
+  }
+
+  double _lineTotal() =>
+      item.quantity > 0 ? item.priceManat * item.quantity : item.priceManat;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tarzColors;
+    final hasProductId = item.productId.trim().isNotEmpty;
+    final imageUrl = item.imageUrl?.trim();
+    final cachePx = TarzImageCache.px(context, 52);
+
+    Widget fallbackIcon() => ColoredBox(
+          color: c.fieldBg,
+          child: Center(
+            child: Icon(
+              Icons.checkroom_rounded,
+              size: 24,
+              color: c.navInactive,
+            ),
+          ),
+        );
+
+    final row = Padding(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              width: 52,
+              height: 52,
+              child: (imageUrl != null && imageUrl.isNotEmpty)
+                  ? Image.network(
+                      imageUrl,
+                      width: 52,
+                      height: 52,
+                      fit: BoxFit.cover,
+                      cacheWidth: cachePx,
+                      cacheHeight: cachePx,
+                      errorBuilder: (_, __, ___) => fallbackIcon(),
+                    )
+                  : fallbackIcon(),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title.trim().isNotEmpty ? item.title : 'Məhsul',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: c.ink,
                   ),
                 ),
+                const SizedBox(height: 4),
                 Text(
-                  TarzPriceUtils.formatManatSpaced(order.totalManat),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: TarzColors.ink,
+                  _subtitle(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: c.inkMuted.withValues(alpha: 0.8),
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          Text(
+            TarzPriceUtils.formatManatSpaced(_lineTotal()),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: c.ink,
+            ),
+          ),
+          if (hasProductId) ...[
+            const SizedBox(width: 4),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: c.inkMuted.withValues(alpha: 0.65),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (!hasProductId) return row;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => Navigator.of(context).pushNamed(
+          AppRoutes.productDetails,
+          arguments: ProductDetailsArgs(product: item.toProductPreview()),
         ),
-      ],
+        child: row,
+      ),
+    );
+  }
+}
+
+class _OrderSummaryRow extends StatelessWidget {
+  const _OrderSummaryRow({required this.order});
+
+  final TarzOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tarzColors;
+    return Padding(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: c.fieldBg,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Center(
+              child: Icon(
+                Icons.checkroom_rounded,
+                size: 24,
+                color: c.navInactive,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  order.itemCount > 1
+                      ? '${order.itemCount} məhsul'
+                      : '1 məhsul',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: c.ink,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Say: ${order.itemCount}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: c.inkMuted.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            TarzPriceUtils.formatManatSpaced(order.totalManat),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: c.ink,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -562,12 +832,13 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Row(
       children: [
         Icon(
           Icons.circle,
           size: 6,
-          color: TarzColors.inkMuted.withValues(alpha: 0.45),
+          color: c.inkMuted.withValues(alpha: 0.45),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -579,15 +850,15 @@ class _InfoRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: TarzColors.inkMuted.withValues(alpha: 0.85),
+                    color: c.inkMuted.withValues(alpha: 0.85),
                   ),
                 ),
                 TextSpan(
                   text: value ?? '—',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: TarzColors.ink,
+                    color: c.ink,
                   ),
                 ),
               ],
@@ -608,13 +879,14 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return SizedBox(
       height: 52,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: TarzColors.ink,
-          foregroundColor: Colors.white,
+          backgroundColor: c.primaryButtonBg,
+          foregroundColor: c.primaryButtonFg,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

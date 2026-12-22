@@ -38,8 +38,9 @@ class PlpProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] PlpProductCard(${product.id})');
+    final c = context.tarzColors;
     return Material(
-      color: Colors.white,
+      color: c.surface,
       borderRadius: BorderRadius.circular(15),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -76,7 +77,7 @@ class PlpProductCard extends StatelessWidget {
                         top: 8,
                         right: 8,
                         child: Material(
-                          color: Colors.white.withValues(alpha: 0.95),
+                          color: c.surface.withValues(alpha: 0.92),
                           shape: const CircleBorder(),
                           child: InkWell(
                             onTap: onFavorite,
@@ -101,13 +102,13 @@ class PlpProductCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _priceSection(),
+                        _priceSection(c),
                         if (product.badgeLabel != null) ...[
                           const SizedBox(height: 4),
                           _discountBadge(product.badgeLabel!),
                         ],
                         const SizedBox(height: 6),
-                        _ratingRow(),
+                        _ratingRow(c),
                         if (product.brand != null &&
                             product.brand!.isNotEmpty) ...[
                           const SizedBox(height: 4),
@@ -119,8 +120,7 @@ class PlpProductCard extends StatelessWidget {
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.8,
-                              color:
-                                  TarzColors.inkMuted.withValues(alpha: 0.95),
+                              color: c.inkMuted.withValues(alpha: 0.95),
                             ),
                           ),
                         ],
@@ -130,10 +130,10 @@ class PlpProductCard extends StatelessWidget {
                             product.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              color: TarzColors.ink,
+                              color: c.ink,
                               height: 1.25,
                             ),
                           ),
@@ -150,7 +150,7 @@ class PlpProductCard extends StatelessWidget {
     );
   }
 
-  Widget _priceSection() {
+  Widget _priceSection(TarzThemeColors c) {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 8,
@@ -161,16 +161,16 @@ class PlpProductCard extends StatelessWidget {
             product.originalPriceLabel!,
             style: TextStyle(
               fontSize: 12,
-              color: TarzColors.inkMuted.withValues(alpha: 0.9),
+              color: c.inkMuted.withValues(alpha: 0.9),
               decoration: TextDecoration.lineThrough,
             ),
           ),
         Text(
           product.priceLabel,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
       ],
@@ -197,7 +197,7 @@ class PlpProductCard extends StatelessWidget {
     );
   }
 
-  Widget _ratingRow() {
+  Widget _ratingRow(TarzThemeColors c) {
     final fullStars = _rating.floor().clamp(0, 5);
     final hasHalf = (_rating - fullStars) >= 0.3;
 
@@ -219,7 +219,7 @@ class PlpProductCard extends StatelessWidget {
           '${_rating.toStringAsFixed(1)} ($_reviewCount)',
           style: TextStyle(
             fontSize: 11,
-            color: TarzColors.inkMuted.withValues(alpha: 0.95),
+            color: c.inkMuted.withValues(alpha: 0.95),
           ),
         ),
       ],
@@ -246,7 +246,7 @@ class _ProductImage extends StatelessWidget {
         fit: BoxFit.cover,
         cacheWidth: cacheWidth,
         cacheHeight: cacheHeight,
-        errorBuilder: (_, __, ___) => _fallback(),
+        errorBuilder: (_, __, ___) => _fallback(context),
       );
     }
     if (product.imageUrl != null && product.imageUrl!.isNotEmpty) {
@@ -255,17 +255,22 @@ class _ProductImage extends StatelessWidget {
         fit: BoxFit.cover,
         cacheWidth: cacheWidth,
         cacheHeight: cacheHeight,
-        errorBuilder: (_, __, ___) => _fallback(),
+        errorBuilder: (_, __, ___) => _fallback(context),
       );
     }
-    return _fallback();
+    return _fallback(context);
   }
 
-  Widget _fallback() {
-    return const ColoredBox(
-      color: Color(0xFFF0EFEC),
+  Widget _fallback(BuildContext context) {
+    final c = context.tarzColors;
+    return ColoredBox(
+      color: c.fieldBg,
       child: Center(
-        child: Icon(Icons.checkroom_rounded, size: 40, color: Colors.black26),
+        child: Icon(
+          Icons.checkroom_rounded,
+          size: 40,
+          color: c.inkMuted.withValues(alpha: 0.4),
+        ),
       ),
     );
   }
@@ -283,21 +288,21 @@ class _FavoriteIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isFavorite != null) {
-      return _icon(isFavorite!);
+      return _icon(context, isFavorite!);
     }
 
     return ValueListenableBuilder<bool>(
       valueListenable:
           TarzWishlistController.instance.favoriteListenable(productId),
-      builder: (context, favorite, _) => _icon(favorite),
+      builder: (context, favorite, _) => _icon(context, favorite),
     );
   }
 
-  Widget _icon(bool favorite) {
+  Widget _icon(BuildContext context, bool favorite) {
     return Icon(
       favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
       size: 20,
-      color: favorite ? PlpProductCard._discountRed : TarzColors.ink,
+      color: favorite ? PlpProductCard._discountRed : context.tarzColors.ink,
     );
   }
 }

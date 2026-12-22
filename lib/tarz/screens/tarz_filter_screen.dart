@@ -30,9 +30,6 @@ class TarzFilterScreen extends StatefulWidget {
 }
 
 class _TarzFilterScreenState extends State<TarzFilterScreen> {
-  static const Color _pageBg = Color(0xFFFAFAFA);
-  static const Color _fieldBg = Colors.white;
-  static const Color _fieldBorder = Color(0xFFE5E5E5);
   static const double _priceDomainMin = 0;
   static const double _priceDomainMax = 5000;
 
@@ -205,8 +202,9 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
     final extraColors = _colorOptions.skip(5).toList();
     final visibleExtraColors = _colorsShowMore ? extraColors : <TarzFilterColorOption>[];
 
+    final c = context.tarzColors;
     return Scaffold(
-      backgroundColor: _pageBg,
+      backgroundColor: c.pageBg,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -248,8 +246,9 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final c = context.tarzColors;
     return ColoredBox(
-      color: Colors.white,
+      color: c.surface,
       child: Column(
         children: [
           Padding(
@@ -260,23 +259,23 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(Icons.close_rounded, size: 22),
                   tooltip: 'Bağla',
-                  style: IconButton.styleFrom(foregroundColor: TarzColors.ink),
+                  style: IconButton.styleFrom(foregroundColor: c.ink),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Filtrlər',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                 ),
                 TextButton(
                   onPressed: _resetFilters,
                   style: TextButton.styleFrom(
-                    foregroundColor: TarzColors.ink,
+                    foregroundColor: c.ink,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                   child: const Text(
@@ -294,11 +293,11 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
                 '${widget.productCount} məhsul',
                 style: TextStyle(
                   fontSize: 12,
-                  color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                  color: c.inkMuted.withValues(alpha: 0.9),
                 ),
               ),
             ),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+          Divider(height: 1, thickness: 1, color: c.divider),
         ],
       ),
     );
@@ -327,6 +326,7 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
   }
 
   Widget _buildPriceSection() {
+    final c = context.tarzColors;
     final rangeLabel =
         '${_priceRange.start.round()} ₼ — ${_priceRange.end.round()} ₼';
 
@@ -337,19 +337,19 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
         const SizedBox(height: 6),
         Text(
           rangeLabel,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             trackHeight: 2,
-            activeTrackColor: TarzColors.ink,
-            inactiveTrackColor: const Color(0xFFE0E0E0),
-            thumbColor: TarzColors.ink,
-            overlayColor: TarzColors.ink.withValues(alpha: 0.08),
+            activeTrackColor: c.ink,
+            inactiveTrackColor: c.border,
+            thumbColor: c.ink,
+            overlayColor: c.ink.withValues(alpha: 0.08),
             rangeThumbShape: const RoundRangeSliderThumbShape(enabledThumbRadius: 8),
           ),
           child: RangeSlider(
@@ -372,32 +372,33 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
   }
 
   Widget _priceField(TextEditingController controller, String hint) {
+    final c = context.tarzColors;
     return TextField(
       controller: controller,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      style: const TextStyle(fontSize: 14, color: TarzColors.ink),
+      style: TextStyle(fontSize: 14, color: c.ink),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(
           fontSize: 13,
-          color: TarzColors.inkMuted.withValues(alpha: 0.55),
+          color: c.inkMuted.withValues(alpha: 0.65),
         ),
         filled: true,
-        fillColor: _fieldBg,
+        fillColor: c.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: _fieldBorder),
+          borderSide: BorderSide(color: c.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: TarzColors.ink, width: 1.2),
+          borderSide: BorderSide(color: c.ink, width: 1.2),
         ),
         suffixText: '₼',
         suffixStyle: TextStyle(
           fontSize: 13,
-          color: TarzColors.inkMuted.withValues(alpha: 0.7),
+          color: c.inkMuted.withValues(alpha: 0.7),
         ),
       ),
     );
@@ -515,6 +516,7 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
     required bool value,
     required ValueChanged<bool?> onChanged,
   }) {
+    final c = context.tarzColors;
     return Theme(
       data: Theme.of(context).copyWith(visualDensity: VisualDensity.compact),
       child: CheckboxListTile(
@@ -523,11 +525,12 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
         contentPadding: EdgeInsets.zero,
         dense: true,
         controlAffinity: ListTileControlAffinity.leading,
-        activeColor: TarzColors.ink,
-        side: const BorderSide(color: _fieldBorder, width: 1.2),
+        activeColor: c.primaryButtonBg,
+        checkColor: c.primaryButtonFg,
+        side: BorderSide(color: c.border, width: 1.2),
         title: Text(
           label,
-          style: const TextStyle(fontSize: 13, color: TarzColors.ink),
+          style: TextStyle(fontSize: 13, color: c.ink),
         ),
       ),
     );
@@ -550,6 +553,7 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
   }
 
   Widget _subcategoryCheckbox(PlpCategoryOption option) {
+    final c = context.tarzColors;
     return Theme(
       data: Theme.of(context).copyWith(visualDensity: VisualDensity.compact),
       child: CheckboxListTile(
@@ -558,11 +562,12 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
         contentPadding: EdgeInsets.zero,
         dense: true,
         controlAffinity: ListTileControlAffinity.leading,
-        activeColor: TarzColors.ink,
-        side: const BorderSide(color: _fieldBorder, width: 1.2),
+        activeColor: c.primaryButtonBg,
+        checkColor: c.primaryButtonFg,
+        side: BorderSide(color: c.border, width: 1.2),
         title: Text(
           option.name,
-          style: const TextStyle(fontSize: 13, color: TarzColors.ink, height: 1.3),
+          style: TextStyle(fontSize: 13, color: c.ink, height: 1.3),
         ),
       ),
     );
@@ -582,12 +587,13 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
   }
 
   Widget _moreButton(VoidCallback onTap) {
+    final c = context.tarzColors;
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(
-          foregroundColor: TarzColors.ink,
+          foregroundColor: c.ink,
           padding: const EdgeInsets.symmetric(vertical: 4),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -601,12 +607,13 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
   }
 
   Widget _buildBottomBar(BuildContext context) {
+    final c = context.tarzColors;
     return ColoredBox(
-      color: Colors.white,
+      color: c.surface,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
+          Divider(height: 1, color: c.divider),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               TarzSpacing.md,
@@ -622,8 +629,8 @@ class _TarzFilterScreenState extends State<TarzFilterScreen> {
                   Navigator.of(context).pop(_buildResult());
                 },
                 style: FilledButton.styleFrom(
-                  backgroundColor: TarzColors.ink,
-                  foregroundColor: Colors.white,
+                  backgroundColor: c.primaryButtonBg,
+                  foregroundColor: c.primaryButtonFg,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -651,10 +658,10 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: TarzColors.ink,
+        color: context.tarzColors.ink,
       ),
     );
   }

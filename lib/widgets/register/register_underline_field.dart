@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../tarz/theme/tarz_colors.dart';
+
 /// Figma üslubunda: label + alt xətt ilə mətn sahəsi.
 class RegisterUnderlineField extends StatelessWidget {
   const RegisterUnderlineField({
@@ -24,13 +26,11 @@ class RegisterUnderlineField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
 
-  static const Color _ink = Color(0xFF121212);
-  static const Color _muted = Color(0xFF6B6B6B);
-  static const Color _line = Color(0xFFC9C9C9);
-
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] RegisterUnderlineField($label)');
+    final c = context.tarzColors;
+    final lineColor = c.isDark ? c.border : const Color(0xFFC9C9C9);
     final softKeyboard = keyboardType == TextInputType.emailAddress ||
         keyboardType == TextInputType.phone ||
         obscureText;
@@ -40,10 +40,10 @@ class RegisterUnderlineField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
-            color: _ink,
+            color: c.ink,
           ),
         ),
         const SizedBox(height: 8),
@@ -56,18 +56,18 @@ class RegisterUnderlineField extends StatelessWidget {
           onSubmitted: onSubmitted,
           autocorrect: !softKeyboard,
           enableSuggestions: !softKeyboard,
-          style: const TextStyle(fontSize: 16, color: _ink),
+          style: TextStyle(fontSize: 16, color: c.ink),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: _muted, fontSize: 15),
+            hintStyle: TextStyle(color: c.inkMuted, fontSize: 15),
             isDense: true,
             contentPadding: const EdgeInsets.only(bottom: 10),
             border: InputBorder.none,
-            enabledBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: _line, width: 1),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: lineColor, width: 1),
             ),
-            focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: _ink, width: 1.5),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: c.ink, width: 1.5),
             ),
           ),
         ),

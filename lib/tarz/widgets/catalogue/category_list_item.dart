@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/tarz_colors.dart';
 import '../../theme/tarz_text_styles.dart';
 
 /// Kataloq kateqoriya sətiri — böyük tipografiya, minimal dizayn.
@@ -17,17 +18,15 @@ class CategoryListItem extends StatelessWidget {
   final VoidCallback onTap;
   final Key? textKey;
 
-  static const Color _defaultTextColor = Color(0xFF111111);
   static const Color _endirimSelectedColor = Color(0xFFFF315F);
 
   bool get _isEndirimler => label == 'Endirimlər';
 
-  Color get _resolvedTextColor => isSelected && _isEndirimler
-      ? _endirimSelectedColor
-      : _defaultTextColor;
-
   @override
   Widget build(BuildContext context) {
+    final resolvedTextColor =
+        isSelected && _isEndirimler ? _endirimSelectedColor : context.tarzColors.ink;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -44,7 +43,7 @@ class CategoryListItem extends StatelessWidget {
                 key: textKey,
                 textAlign: TextAlign.center,
                 style: TarzTextStyles.catalogueCategory.copyWith(
-                  color: _resolvedTextColor,
+                  color: resolvedTextColor,
                 ),
               ),
             ),

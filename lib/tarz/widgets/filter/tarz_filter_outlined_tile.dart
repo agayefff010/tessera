@@ -15,11 +15,11 @@ class TarzFilterOutlinedTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  static const Color _bg = Color(0xFFF0F0F0);
   static const Duration _duration = Duration(milliseconds: 200);
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -31,7 +31,7 @@ class TarzFilterOutlinedTile extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? TarzColors.ink : _bg,
+            color: selected ? c.primaryButtonBg : c.fieldBg,
             borderRadius: BorderRadius.circular(8),
           ),
           child: AnimatedDefaultTextStyle(
@@ -39,7 +39,7 @@ class TarzFilterOutlinedTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: selected ? Colors.white : TarzColors.ink,
+              color: selected ? c.primaryButtonFg : c.ink,
             ),
             child: Text(label),
           ),

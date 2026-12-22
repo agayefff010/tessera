@@ -33,6 +33,7 @@ class TarzFilterColorDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final isLight = option.color.computeLuminance() > 0.82;
     final dotSize = compact ? 32.0 : 36.0;
 
@@ -52,14 +53,14 @@ class TarzFilterColorDot extends StatelessWidget {
               color: option.color,
               border: Border.all(
                 color: selected
-                    ? TarzColors.ink
-                    : (isLight ? const Color(0xFFD8D8D8) : option.color),
+                    ? c.ink
+                    : (isLight ? c.border : option.color),
                 width: selected ? 2.5 : 1,
               ),
               boxShadow: selected
                   ? [
                       BoxShadow(
-                        color: TarzColors.ink.withValues(alpha: 0.12),
+                        color: c.ink.withValues(alpha: 0.12),
                         blurRadius: 4,
                         offset: const Offset(0, 1),
                       ),
@@ -70,7 +71,7 @@ class TarzFilterColorDot extends StatelessWidget {
                 ? Icon(
                     Icons.check_rounded,
                     size: compact ? 16 : 18,
-                    color: isLight ? TarzColors.ink : Colors.white,
+                    color: isLight ? const Color(0xFF121212) : Colors.white,
                   )
                 : null,
           ),
@@ -80,7 +81,7 @@ class TarzFilterColorDot extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? 13 : 14,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? TarzColors.ink : TarzColors.inkMuted,
+              color: selected ? c.ink : c.inkMuted,
             ),
           ),
         ],

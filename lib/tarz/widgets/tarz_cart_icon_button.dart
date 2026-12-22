@@ -22,6 +22,7 @@ class TarzCartIconButton extends StatelessWidget {
     return ListenableBuilder(
       listenable: TarzCartController.instance,
       builder: (context, _) {
+        final c = context.tarzColors;
         final count = TarzCartController.instance.totalQuantity;
         return Material(
           color: Colors.transparent,
@@ -38,7 +39,7 @@ class TarzCartIconButton extends StatelessWidget {
                   Icon(
                     Icons.shopping_bag_outlined,
                     size: iconSize,
-                    color: TarzColors.ink.withValues(alpha: 0.75),
+                    color: c.ink.withValues(alpha: 0.78),
                   ),
                   if (count > 0)
                     Positioned(
@@ -48,15 +49,15 @@ class TarzCartIconButton extends StatelessWidget {
                         constraints:
                             const BoxConstraints(minWidth: 16, minHeight: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: const BoxDecoration(
-                          color: TarzColors.ink,
+                        decoration: BoxDecoration(
+                          color: c.primaryButtonBg,
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           count > 99 ? '99+' : '$count',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: c.primaryButtonFg,
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
                             height: 1,

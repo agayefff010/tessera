@@ -70,10 +70,10 @@ class _BrandSection extends StatelessWidget {
           ),
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: TarzColors.ink,
+              color: context.tarzColors.ink,
             ),
           ),
         ),

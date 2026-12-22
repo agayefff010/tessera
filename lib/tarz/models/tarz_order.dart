@@ -1,3 +1,6 @@
+import '../cart/tarz_price_utils.dart';
+import 'tarz_product_preview.dart';
+
 /// Sifariş çatdırılma üsulu.
 enum TarzDeliveryMethod {
   pickup,
@@ -33,8 +36,16 @@ extension TarzPaymentStatusX on TarzPaymentStatus {
 
   static TarzPaymentStatus fromApi(String? raw) {
     final v = raw?.toUpperCase().trim() ?? '';
-    if (v == 'SUCCESS') return TarzPaymentStatus.success;
-    if (v == 'FAILED') return TarzPaymentStatus.failed;
+    if (v == 'SUCCESS' || v == 'PAID' || v == 'COMPLETED') {
+      return TarzPaymentStatus.success;
+    }
+    if (v == 'FAILED' ||
+        v == 'FAIL' ||
+        v == 'CANCELLED' ||
+        v == 'CANCELED' ||
+        v == 'ERROR') {
+      return TarzPaymentStatus.failed;
+    }
     return TarzPaymentStatus.pending;
   }
 }
@@ -49,7 +60,7 @@ extension TarzOrderStatusX on TarzOrderStatus {
       case TarzOrderStatus.delivered:
         return 'Çatdırılıb';
       case TarzOrderStatus.cancelled:
-        return 'Ləğv edilib';
+        return 'Ləğv edildi';
     }
   }
 
@@ -90,6 +101,92 @@ extension TarzDeliveryMethodX on TarzDeliveryMethod {
   }
 }
 
+/// Sifariş daxilindəki məhsul sətri.
+class TarzOrderItem {
+  const TarzOrderItem({
+    required this.productId,
+    required this.title,
+    required this.quantity,
+    required this.priceManat,
+    this.imageUrl,
+    this.size,
+    this.color,
+    this.slug,
+    this.brand,
+  });
+
+  final String productId;
+  final String title;
+  final int quantity;
+  final double priceManat;
+  final String? imageUrl;
+  final String? size;
+  final String? color;
+  final String? slug;
+  final String? brand;
+
+  TarzOrderItem copyWith({
+    String? productId,
+    String? title,
+    int? quantity,
+    double? priceManat,
+    String? imageUrl,
+    String? size,
+    String? color,
+    String? slug,
+    String? brand,
+  }) {
+    return TarzOrderItem(
+      productId: productId ?? this.productId,
+      title: title ?? this.title,
+      quantity: quantity ?? this.quantity,
+      priceManat: priceManat ?? this.priceManat,
+      imageUrl: imageUrl ?? this.imageUrl,
+      size: size ?? this.size,
+      color: color ?? this.color,
+      slug: slug ?? this.slug,
+      brand: brand ?? this.brand,
+    );
+  }
+
+  TarzProductPreview toProductPreview() {
+    return TarzProductPreview(
+      id: productId,
+      title: title,
+      priceLabel: TarzPriceUtils.formatManatSpaced(priceManat),
+      imageUrl: imageUrl,
+      brand: brand,
+      slug: slug,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'productId': productId,
+        'title': title,
+        'quantity': quantity,
+        'priceManat': priceManat,
+        if (imageUrl != null) 'imageUrl': imageUrl,
+        if (size != null) 'size': size,
+        if (color != null) 'color': color,
+        if (slug != null) 'slug': slug,
+        if (brand != null) 'brand': brand,
+      };
+
+  factory TarzOrderItem.fromJson(Map<String, dynamic> json) {
+    return TarzOrderItem(
+      productId: json['productId']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+      priceManat: (json['priceManat'] as num?)?.toDouble() ?? 0,
+      imageUrl: json['imageUrl']?.toString(),
+      size: json['size']?.toString(),
+      color: json['color']?.toString(),
+      slug: json['slug']?.toString(),
+      brand: json['brand']?.toString(),
+    );
+  }
+}
+
 /// Sifariş — backend və ya lokal.
 class TarzOrder {
   const TarzOrder({
@@ -106,6 +203,7 @@ class TarzOrder {
     this.postalCode,
     this.phone,
     this.fromBackend = false,
+    this.items = const [],
   });
 
   final String id;
@@ -121,6 +219,7 @@ class TarzOrder {
   final String? postalCode;
   final String? phone;
   final bool fromBackend;
+  final List<TarzOrderItem> items;
 
   String get displayId {
     if (id.length <= 12) return id.toUpperCase();
@@ -130,6 +229,56 @@ class TarzOrder {
   /// paymentStatus-u TarzPaymentStatus enum-a çevirir.
   TarzPaymentStatus get paymentStatusEnum =>
       TarzPaymentStatusX.fromApi(paymentStatus);
+
+  /// Backend ödəniş statusu mövcud olub, uğurlu olmayan sifariş.
+  bool get isUnpaid =>
+      paymentStatus != null &&
+      paymentStatus!.trim().isNotEmpty &&
+      paymentStatusEnum != TarzPaymentStatus.success;
+
+  /// UI-də göstərilməli effektiv status.
+  TarzOrderStatus get effectiveStatus {
+    if (status == TarzOrderStatus.cancelled ||
+        (isUnpaid && paymentStatusEnum == TarzPaymentStatus.failed) ||
+        (isUnpaid && status == TarzOrderStatus.preparing)) {
+      return TarzOrderStatus.cancelled;
+    }
+    return status;
+  }
+
+  TarzOrder copyWith({
+    String? id,
+    TarzOrderStatus? status,
+    TarzDeliveryMethod? deliveryMethod,
+    double? totalManat,
+    int? itemCount,
+    DateTime? createdAt,
+    String? userId,
+    String? paymentStatus,
+    String? address,
+    String? city,
+    String? postalCode,
+    String? phone,
+    bool? fromBackend,
+    List<TarzOrderItem>? items,
+  }) {
+    return TarzOrder(
+      id: id ?? this.id,
+      status: status ?? this.status,
+      deliveryMethod: deliveryMethod ?? this.deliveryMethod,
+      totalManat: totalManat ?? this.totalManat,
+      itemCount: itemCount ?? this.itemCount,
+      createdAt: createdAt ?? this.createdAt,
+      userId: userId ?? this.userId,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      address: address ?? this.address,
+      city: city ?? this.city,
+      postalCode: postalCode ?? this.postalCode,
+      phone: phone ?? this.phone,
+      fromBackend: fromBackend ?? this.fromBackend,
+      items: items ?? this.items,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -145,9 +294,20 @@ class TarzOrder {
         'postalCode': postalCode,
         'phone': phone,
         'fromBackend': fromBackend,
+        if (items.isNotEmpty) 'items': items.map((e) => e.toJson()).toList(),
       };
 
   factory TarzOrder.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['items'];
+    final items = <TarzOrderItem>[];
+    if (rawItems is List) {
+      for (final entry in rawItems) {
+        if (entry is Map) {
+          items.add(TarzOrderItem.fromJson(Map<String, dynamic>.from(entry)));
+        }
+      }
+    }
+
     return TarzOrder(
       id: json['id']?.toString() ?? '',
       status: TarzOrderStatus.values.firstWhere(
@@ -169,6 +329,7 @@ class TarzOrder {
       postalCode: json['postalCode']?.toString(),
       phone: json['phone']?.toString(),
       fromBackend: json['fromBackend'] == true,
+      items: items,
     );
   }
 }

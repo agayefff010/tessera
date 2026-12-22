@@ -207,7 +207,7 @@ class _TarzVendorStoreScreenState extends State<TarzVendorStoreScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.tarzColors.pageBg,
       body: _loading
           ? const Center(
               child: SizedBox(
@@ -263,16 +263,16 @@ class _TarzVendorStoreScreenState extends State<TarzVendorStoreScreen> {
               Expanded(
                 child: Text(
                   '$_displayCount məhsul tapıldı',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF9E9E9E),
+                    color: context.tarzColors.inkMuted,
                   ),
                 ),
               ),
               Material(
-                color: Colors.white,
+                color: context.tarzColors.surface,
                 shape: StadiumBorder(
-                  side: BorderSide(color: Colors.grey.shade300),
+                  side: BorderSide(color: context.tarzColors.border),
                 ),
                 child: InkWell(
                   onTap: _openSort,
@@ -287,17 +287,17 @@ class _TarzVendorStoreScreenState extends State<TarzVendorStoreScreen> {
                       children: [
                         Text(
                           _sortLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: TarzColors.ink,
+                            color: context.tarzColors.ink,
                           ),
                         ),
                         const SizedBox(width: 4),
                         Icon(
                           Icons.keyboard_arrow_down_rounded,
                           size: 18,
-                          color: Colors.grey.shade600,
+                          color: context.tarzColors.inkMuted,
                         ),
                       ],
                     ),
@@ -309,12 +309,12 @@ class _TarzVendorStoreScreenState extends State<TarzVendorStoreScreen> {
         ),
       ),
       if (_products.isEmpty)
-        const SliverFillRemaining(
+        SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
             child: Text(
               'Bu mağazada məhsul yoxdur',
-              style: TextStyle(color: TarzColors.inkMuted),
+              style: TextStyle(color: context.tarzColors.inkMuted),
             ),
           ),
         )
@@ -385,7 +385,7 @@ class _ErrorBody extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: TarzColors.inkMuted),
+                style: TextStyle(color: context.tarzColors.inkMuted),
               ),
               const SizedBox(height: 12),
               TextButton(onPressed: onRetry, child: const Text('Yenilə')),
@@ -463,10 +463,10 @@ class _StoreHero extends StatelessWidget {
                   Flexible(
                     child: Text(
                       vendor.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
-                        color: TarzColors.ink,
+                        color: context.tarzColors.ink,
                         height: 1.1,
                       ),
                     ),
@@ -551,11 +551,15 @@ class _CoverBanner extends StatelessWidget {
           top: topPadding + 4,
           left: 4,
           child: Material(
-            color: Colors.white.withValues(alpha: 0.9),
+            color: context.tarzColors.surface.withValues(alpha: 0.9),
             shape: const CircleBorder(),
             child: IconButton(
               onPressed: onBack,
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+              icon: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 18,
+                color: context.tarzColors.ink,
+              ),
             ),
           ),
         ),
@@ -577,13 +581,14 @@ class _StoreAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: c.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white, width: 4),
+        border: Border.all(color: c.surface, width: 4),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -600,23 +605,23 @@ class _StoreAvatar extends StatelessWidget {
                 fit: BoxFit.cover,
                 cacheWidth: TarzImageCache.px(context, size),
                 cacheHeight: TarzImageCache.px(context, size),
-                errorBuilder: (_, __, ___) => _fallback(),
+                errorBuilder: (_, __, ___) => _fallback(c),
               )
-            : _fallback(),
+            : _fallback(c),
       ),
     );
   }
 
-  Widget _fallback() {
+  Widget _fallback(TarzThemeColors c) {
     return ColoredBox(
-      color: const Color(0xFFF0F0EE),
+      color: c.fieldBg,
       child: Center(
         child: Text(
           name.isNotEmpty ? name[0].toUpperCase() : 'M',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w700,
-            color: TarzColors.inkMuted,
+            color: c.inkMuted,
           ),
         ),
       ),
@@ -629,23 +634,24 @@ class _VerifiedBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: TarzColors.ink,
+        color: c.primaryButtonBg,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_rounded, size: 14, color: Colors.white),
-          SizedBox(width: 4),
+          Icon(Icons.check_rounded, size: 14, color: c.primaryButtonFg),
+          const SizedBox(width: 4),
           Text(
             'TƏSDİQLƏNMİŞ',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: c.primaryButtonFg,
               letterSpacing: 0.3,
             ),
           ),
@@ -710,8 +716,9 @@ class _TabsHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
+    final c = context.tarzColors;
     return Material(
-      color: Colors.white,
+      color: c.pageBg,
       child: Column(
         children: [
           Expanded(
@@ -734,7 +741,7 @@ class _TabsHeaderDelegate extends SliverPersistentHeaderDelegate {
               ],
             ),
           ),
-          Container(height: 1, color: const Color(0xFFE8E8E8)),
+          Container(height: 1, color: c.divider),
         ],
       ),
     );
@@ -760,6 +767,7 @@ class _TabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return InkWell(
       onTap: onTap,
       child: Column(
@@ -771,7 +779,7 @@ class _TabItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? TarzColors.ink : const Color(0xFF9E9E9E),
+                  color: selected ? c.ink : c.inkMuted,
                 ),
               ),
             ),
@@ -781,7 +789,7 @@ class _TabItem extends StatelessWidget {
             height: 2.5,
             width: selected ? 72 : 0,
             decoration: BoxDecoration(
-              color: selected ? TarzColors.ink : Colors.transparent,
+              color: selected ? c.ink : Colors.transparent,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -798,6 +806,7 @@ class _AboutTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final description = vendor.description?.trim();
     final phone = vendor.phone?.trim();
     final hours = vendor.openHours?.trim();
@@ -807,21 +816,21 @@ class _AboutTab extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (description != null && description.isNotEmpty) ...[
-          const Text(
+          Text(
             'Haqqında',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: TarzColors.ink,
+              color: c.ink,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             description,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 1.45,
-              color: TarzColors.ink,
+              color: c.ink,
             ),
           ),
           const SizedBox(height: 20),
@@ -831,12 +840,12 @@ class _AboutTab extends StatelessWidget {
         if (phone != null && phone.isNotEmpty)
           _AboutRow(icon: Icons.phone_outlined, text: phone),
         if (branches.isNotEmpty) ...[
-          const Text(
+          Text(
             'Filiallar',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: TarzColors.ink,
+              color: c.ink,
             ),
           ),
           const SizedBox(height: 10),
@@ -870,20 +879,21 @@ class _AboutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: TarzColors.inkMuted),
+          Icon(icon, size: 18, color: c.inkMuted),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 1.4,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
           ),

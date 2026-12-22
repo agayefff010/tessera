@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/tarz_colors.dart';
+
 /// Fəsil düyməsi — Figma: 32px hündürlük, incə kontur, sol ikon.
 class TarzFilterSeasonButton extends StatelessWidget {
   const TarzFilterSeasonButton({
@@ -17,15 +19,10 @@ class TarzFilterSeasonButton extends StatelessWidget {
 
   static const double height = 32;
   static const double radius = 2;
-  static const Color inactiveBg = Color(0xFFF5F5F5);
-  static const Color activeBg = Colors.white;
-  static const Color borderColor = Color(0xFFE0E0E0);
-  static const Color borderActive = Color(0xFF121212);
-  static const Color textInactive = Color(0xFF6B6B6B);
-  static const Color textActive = Color(0xFF121212);
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -34,10 +31,10 @@ class TarzFilterSeasonButton extends StatelessWidget {
         child: Ink(
           height: height,
           decoration: BoxDecoration(
-            color: selected ? activeBg : inactiveBg,
+            color: selected ? c.surface : c.fieldBg,
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(
-              color: selected ? borderActive : borderColor,
+              color: selected ? c.ink : c.border,
               width: 1,
             ),
           ),
@@ -48,7 +45,7 @@ class TarzFilterSeasonButton extends StatelessWidget {
                 Icon(
                   icon,
                   size: 14,
-                  color: selected ? textActive : textInactive,
+                  color: selected ? c.ink : c.inkMuted,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -60,7 +57,7 @@ class TarzFilterSeasonButton extends StatelessWidget {
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
                       height: 1.2,
-                      color: selected ? textActive : textInactive,
+                      color: selected ? c.ink : c.inkMuted,
                       letterSpacing: 0.1,
                     ),
                   ),

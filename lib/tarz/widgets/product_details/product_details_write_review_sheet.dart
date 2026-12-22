@@ -32,7 +32,7 @@ Future<TarzWriteReviewResult?> showTarzWriteReviewSheet(BuildContext context) {
   return showModalBottomSheet<TarzWriteReviewResult>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.tarzColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -135,6 +135,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -149,18 +150,18 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE0E0E0),
+                  color: c.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Rəy yaz',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 6),
@@ -168,7 +169,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
               'Məhsulu qiymətləndirin və təcrübənizi paylaşın',
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                color: c.inkMuted.withValues(alpha: 0.95),
               ),
             ),
             const SizedBox(height: 18),
@@ -200,24 +201,24 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
               minLines: 3,
               maxLength: 500,
               textInputAction: TextInputAction.done,
+              style: TextStyle(color: c.ink),
               onChanged: (_) {
                 if (_error != null) setState(() => _error = null);
               },
               decoration: InputDecoration(
                 hintText: 'Rəyinizi yazın...',
                 hintStyle: TextStyle(
-                  color: TarzColors.inkMuted.withValues(alpha: 0.7),
+                  color: c.inkMuted.withValues(alpha: 0.7),
                 ),
                 filled: true,
-                fillColor: const Color(0xFFF7F7F7),
+                fillColor: c.fieldBg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      const BorderSide(color: TarzColors.ink, width: 1),
+                  borderSide: BorderSide(color: c.ink, width: 1),
                 ),
                 contentPadding: const EdgeInsets.all(14),
               ),
@@ -228,7 +229,7 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.inkMuted.withValues(alpha: 0.95),
+                color: c.inkMuted.withValues(alpha: 0.95),
               ),
             ),
             const SizedBox(height: 8),
@@ -265,8 +266,8 @@ class _WriteReviewSheetState extends State<_WriteReviewSheet> {
               child: FilledButton(
                 onPressed: _submit,
                 style: FilledButton.styleFrom(
-                  backgroundColor: TarzColors.ink,
-                  foregroundColor: Colors.white,
+                  backgroundColor: c.primaryButtonBg,
+                  foregroundColor: c.primaryButtonFg,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -297,8 +298,9 @@ class _AddPhotoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Material(
-      color: const Color(0xFFF7F7F7),
+      color: c.fieldBg,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: enabled && !loading ? onTap : null,
@@ -320,8 +322,8 @@ class _AddPhotoTile extends StatelessWidget {
                   Icons.photo_library_outlined,
                   size: 28,
                   color: enabled
-                      ? TarzColors.ink
-                      : TarzColors.inkMuted.withValues(alpha: 0.5),
+                      ? c.ink
+                      : c.inkMuted.withValues(alpha: 0.5),
                 ),
               const SizedBox(height: 6),
               Text(
@@ -330,8 +332,8 @@ class _AddPhotoTile extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: enabled
-                      ? TarzColors.inkMuted
-                      : TarzColors.inkMuted.withValues(alpha: 0.5),
+                      ? c.inkMuted
+                      : c.inkMuted.withValues(alpha: 0.5),
                 ),
               ),
             ],
@@ -365,7 +367,7 @@ class _SelectedPhotoTile extends StatelessWidget {
               bytes,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) =>
-                  const ColoredBox(color: Color(0xFFECECEC)),
+                  ColoredBox(color: context.tarzColors.fieldBg),
             ),
           ),
           Positioned(

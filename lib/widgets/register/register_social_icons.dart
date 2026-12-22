@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../tarz/theme/tarz_colors.dart';
+
 class RegisterSocialIcons {
   static Widget google() {
     return const Text(
@@ -14,7 +16,13 @@ class RegisterSocialIcons {
   }
 
   static Widget apple() {
-    return const Icon(Icons.apple, size: 26, color: Color(0xFF121212));
+    return Builder(
+      builder: (context) => Icon(
+        Icons.apple,
+        size: 26,
+        color: context.tarzColors.ink,
+      ),
+    );
   }
 
   static Widget facebook() {

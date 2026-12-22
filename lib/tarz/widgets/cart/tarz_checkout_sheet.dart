@@ -14,35 +14,41 @@ Future<TarzAuthPromptAction?> showTarzAuthRequiredDialog(
 }) {
   return showDialog<TarzAuthPromptAction>(
     context: context,
-    builder: (context) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Hesab lazımdır'),
-      content: Text(
-        message,
-        style: const TextStyle(fontSize: 14, height: 1.45),
-      ),
-      actionsAlignment: MainAxisAlignment.end,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Bağla'),
+    builder: (context) {
+      final c = context.tarzColors;
+      return AlertDialog(
+        backgroundColor: c.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Hesab lazımdır', style: TextStyle(color: c.ink)),
+        content: Text(
+          message,
+          style: TextStyle(fontSize: 14, height: 1.45, color: c.inkSecondary),
         ),
-        TextButton(
-          onPressed: () =>
-              Navigator.of(context).pop(TarzAuthPromptAction.register),
-          child: const Text('Qeydiyyatdan keç'),
-        ),
-        FilledButton(
-          onPressed: () =>
-              Navigator.of(context).pop(TarzAuthPromptAction.login),
-          style: FilledButton.styleFrom(
-            backgroundColor: TarzColors.ink,
-            foregroundColor: Colors.white,
+        actionsAlignment: MainAxisAlignment.end,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: TextButton.styleFrom(foregroundColor: c.inkMuted),
+            child: const Text('Bağla'),
           ),
-          child: const Text('Daxil ol'),
-        ),
-      ],
-    ),
+          TextButton(
+            onPressed: () =>
+                Navigator.of(context).pop(TarzAuthPromptAction.register),
+            style: TextButton.styleFrom(foregroundColor: c.ink),
+            child: const Text('Qeydiyyatdan keç'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(context).pop(TarzAuthPromptAction.login),
+            style: FilledButton.styleFrom(
+              backgroundColor: c.primaryButtonBg,
+              foregroundColor: c.primaryButtonFg,
+            ),
+            child: const Text('Daxil ol'),
+          ),
+        ],
+      );
+    },
   );
 }
 
@@ -59,7 +65,7 @@ Future<TarzCheckoutRequest?> showTarzCheckoutSheet(
   return showModalBottomSheet<TarzCheckoutRequest>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.tarzColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -180,6 +186,7 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzCheckoutSheet');
+    final c = context.tarzColors;
     return MediaQuery.removeViewInsets(
       context: context,
       removeBottom: true,
@@ -200,18 +207,18 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.12),
+                  color: c.border,
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Sifarişi təsdiqlə',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 6),
@@ -219,7 +226,7 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
               'Çatdırılma üsulunu seçin',
               style: TextStyle(
                 fontSize: 14,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(height: 16),
@@ -245,16 +252,16 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
                   'Bu səbətdə götürmə filiali tapılmadı',
                   style: TextStyle(
                     fontSize: 13,
-                    color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                    color: c.inkMuted.withValues(alpha: 0.9),
                   ),
                 )
               else ...[
-                const Text(
+                Text(
                   'Filial seçin',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: TarzColors.ink,
+                    color: c.ink,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -331,8 +338,8 @@ class _TarzCheckoutSheetState extends State<_TarzCheckoutSheet> {
               child: FilledButton(
                 onPressed: _submit,
                 style: FilledButton.styleFrom(
-                  backgroundColor: TarzColors.ink,
-                  foregroundColor: Colors.white,
+                  backgroundColor: c.primaryButtonBg,
+                  foregroundColor: c.primaryButtonFg,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -366,8 +373,9 @@ class _DeliveryOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Material(
-      color: selected ? TarzColors.ink.withValues(alpha: 0.06) : Colors.white,
+      color: selected ? c.ink.withValues(alpha: 0.08) : c.surface,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -377,7 +385,7 @@ class _DeliveryOption extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? TarzColors.ink : const Color(0xFFE8E8E8),
+              color: selected ? c.ink : c.border,
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -387,7 +395,7 @@ class _DeliveryOption extends StatelessWidget {
                 selected
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_off_rounded,
-                color: selected ? TarzColors.ink : TarzColors.inkMuted,
+                color: selected ? c.ink : c.inkMuted,
                 size: 22,
               ),
               const SizedBox(width: 12),
@@ -400,7 +408,7 @@ class _DeliveryOption extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: TarzColors.ink,
+                        color: c.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -408,7 +416,7 @@ class _DeliveryOption extends StatelessWidget {
                       subtitle,
                       style: TextStyle(
                         fontSize: 12,
-                        color: TarzColors.inkMuted.withValues(alpha: 0.85),
+                        color: c.inkMuted.withValues(alpha: 0.85),
                       ),
                     ),
                   ],
@@ -429,64 +437,68 @@ Future<void> showTarzOrderSuccessDialog(
 }) {
   return showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Sifariş qəbul edildi'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Sifariş nömrəniz:',
-            style: TextStyle(
-              fontSize: 14,
-              color: TarzColors.inkMuted.withValues(alpha: 0.9),
+    builder: (context) {
+      final c = context.tarzColors;
+      return AlertDialog(
+        backgroundColor: c.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Sifariş qəbul edildi', style: TextStyle(color: c.ink)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sifariş nömrəniz:',
+              style: TextStyle(
+                fontSize: 14,
+                color: c.inkMuted.withValues(alpha: 0.9),
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          SelectableText(
-            order.id,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: TarzColors.ink,
+            const SizedBox(height: 6),
+            SelectableText(
+              order.id,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: c.ink,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Status: ${order.status.labelAz}',
-            style: const TextStyle(fontSize: 14, color: TarzColors.ink),
-          ),
-          if (order.paymentStatus != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Status: ${order.status.labelAz}',
+              style: TextStyle(fontSize: 14, color: c.ink),
+            ),
+            if (order.paymentStatus != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Ödəniş: ${order.paymentStatusEnum.labelAz}',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: c.inkMuted.withValues(alpha: 0.9),
+                ),
+              ),
+            ],
             const SizedBox(height: 4),
             Text(
-              'Ödəniş: ${order.paymentStatusEnum.labelAz}',
+              order.deliveryMethod.labelAz,
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
           ],
-          const SizedBox(height: 4),
-          Text(
-            order.deliveryMethod.labelAz,
-            style: TextStyle(
-              fontSize: 13,
-              color: TarzColors.inkMuted.withValues(alpha: 0.9),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: FilledButton.styleFrom(
+              backgroundColor: c.primaryButtonBg,
+              foregroundColor: c.primaryButtonFg,
             ),
+            child: const Text('Bağla'),
           ),
         ],
-      ),
-      actions: [
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: FilledButton.styleFrom(
-            backgroundColor: TarzColors.ink,
-            foregroundColor: Colors.white,
-          ),
-          child: const Text('Bağla'),
-        ),
-      ],
-    ),
+      );
+    },
   );
 }

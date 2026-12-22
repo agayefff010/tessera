@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/tarz_nav_assets.dart';
+import '../theme/tarz_colors.dart';
 
 /// 5 ikonlu alt naviqasiya — kataloq, kombinlərim, ana səhifə, seçilmişlər, profil.
 class TarzBottomNavigation extends StatelessWidget {
@@ -13,16 +14,14 @@ class TarzBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onChanged;
 
-  static const Color _inactive = Color(0xFFB0B0B0);
-  static const Color _active = Color(0xFF121212);
-
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzBottomNavigation');
+    final c = context.tarzColors;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFEEEEEE))),
+      decoration: BoxDecoration(
+        color: c.navBg,
+        border: Border(top: BorderSide(color: c.navBorder)),
       ),
       child: SafeArea(
         top: false,
@@ -31,11 +30,11 @@ class TarzBottomNavigation extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _assetItem(0, TarzNavAssets.catalog),
-              _assetItem(1, TarzNavAssets.hanger),
-              _homeItem(2),
-              _item(3, Icons.favorite_border_rounded),
-              _item(4, Icons.person_outline_rounded),
+              _assetItem(c, 0, TarzNavAssets.catalog),
+              _assetItem(c, 1, TarzNavAssets.hanger),
+              _homeItem(c, 2),
+              _item(c, 3, Icons.favorite_border_rounded),
+              _item(c, 4, Icons.person_outline_rounded),
             ],
           ),
         ),
@@ -43,31 +42,31 @@ class TarzBottomNavigation extends StatelessWidget {
     );
   }
 
-  Widget _item(int index, IconData icon) {
+  Widget _item(TarzThemeColors c, int index, IconData icon) {
     final sel = currentIndex == index;
     return IconButton(
       onPressed: () => onChanged(index),
       icon: Icon(
         icon,
         size: 24,
-        color: sel ? _active : _inactive,
+        color: sel ? c.ink : c.navInactive,
       ),
     );
   }
 
-  Widget _assetItem(int index, String asset) {
+  Widget _assetItem(TarzThemeColors c, int index, String asset) {
     final sel = currentIndex == index;
     return IconButton(
       onPressed: () => onChanged(index),
       icon: _tintedAsset(
         asset,
-        color: sel ? _active : _inactive,
+        color: sel ? c.ink : c.navInactive,
         size: 24,
       ),
     );
   }
 
-  Widget _homeItem(int index) {
+  Widget _homeItem(TarzThemeColors c, int index) {
     final sel = currentIndex == index;
     return GestureDetector(
       onTap: () => onChanged(index),
@@ -75,13 +74,13 @@ class TarzBottomNavigation extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: sel ? _active : Colors.transparent,
+          color: sel ? c.primaryButtonBg : Colors.transparent,
           shape: BoxShape.circle,
         ),
         child: Center(
           child: _tintedAsset(
             TarzNavAssets.home,
-            color: sel ? Colors.white : _inactive,
+            color: sel ? c.primaryButtonFg : c.navInactive,
             size: 22,
           ),
         ),

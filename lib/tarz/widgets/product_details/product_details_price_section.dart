@@ -26,6 +26,7 @@ class ProductDetailsPriceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: TarzSpacing.md),
       child: Column(
@@ -36,7 +37,7 @@ class ProductDetailsPriceSection extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: TarzColors.ink.withValues(alpha: 0.9),
+              color: c.ink.withValues(alpha: 0.9),
               letterSpacing: 0.1,
             ),
           ),
@@ -46,7 +47,7 @@ class ProductDetailsPriceSection extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: TarzColors.ink.withValues(alpha: 0.75),
+              color: c.ink.withValues(alpha: 0.78),
               height: 1.35,
             ),
           ),
@@ -67,18 +68,18 @@ class ProductDetailsPriceSection extends StatelessWidget {
                           fontFamily: 'Inter',
                           fontSize: 15,
                           fontWeight: FontWeight.w400,
-                          color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                          color: c.inkMuted.withValues(alpha: 0.9),
                           decoration: TextDecoration.lineThrough,
-                          decorationColor: TarzColors.inkMuted,
+                          decorationColor: c.inkMuted,
                         ),
                       ),
                     Text(
                       priceLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 22,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF2D2D2D),
+                        color: c.inkSecondary,
                         height: 1.15,
                       ),
                     ),

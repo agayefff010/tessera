@@ -9,14 +9,16 @@ Future<PlpCategoryOption?> showPlpCategoryBottomSheet(
   required List<PlpCategoryOption> categories,
   PlpCategoryOption? selected,
 }) {
+  final c = context.tarzColors;
   return showModalBottomSheet<PlpCategoryOption>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: c.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
+      final sc = context.tarzColors;
       final maxH = MediaQuery.sizeOf(context).height * 0.55;
       return SafeArea(
         child: Padding(
@@ -30,18 +32,18 @@ Future<PlpCategoryOption?> showPlpCategoryBottomSheet(
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE0E0E0),
+                    color: sc.border,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Kateqoriyalar',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
-                  color: TarzColors.ink,
+                  color: sc.ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -51,7 +53,7 @@ Future<PlpCategoryOption?> showPlpCategoryBottomSheet(
                   shrinkWrap: true,
                   itemCount: categories.length,
                   separatorBuilder: (_, __) =>
-                      const Divider(height: 1, color: Color(0xFFF0F0F0)),
+                      Divider(height: 1, color: sc.divider),
                   itemBuilder: (context, i) {
                     final option = categories[i];
                     final isSelected = selected != null &&
@@ -65,12 +67,12 @@ Future<PlpCategoryOption?> showPlpCategoryBottomSheet(
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w400,
                           color: isSelected
-                              ? TarzColors.ink
-                              : TarzColors.inkMuted,
+                              ? sc.ink
+                              : sc.inkMuted,
                         ),
                       ),
                       trailing: isSelected
-                          ? const Icon(Icons.check_rounded, color: TarzColors.ink)
+                          ? Icon(Icons.check_rounded, color: sc.ink)
                           : null,
                       onTap: () => Navigator.of(context).pop(option),
                     );

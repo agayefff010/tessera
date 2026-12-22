@@ -9,9 +9,11 @@ import '../cart/tarz_cart_controller.dart';
 import '../orders/tarz_orders_controller.dart';
 import '../wishlist/tarz_wishlist_controller.dart';
 import '../widgets/profile/tarz_profile_orders_section.dart';
+import '../widgets/profile/tarz_theme_mode_switch.dart';
 import '../widgets/tarz_flash_message.dart';
 import '../theme/tarz_breakpoints.dart';
 import '../theme/tarz_colors.dart';
+import '../../screens/terms_screen.dart';
 
 /// Profil səhifəsi — API profil məlumatları.
 class TarzProfileScreen extends StatefulWidget {
@@ -130,24 +132,25 @@ class _TarzProfileScreenState extends State<TarzProfileScreen> {
   }
 
   Future<void> _confirmDeleteAccount() async {
+    final c = context.tarzColors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        title: const Text(
+        backgroundColor: c.surface,
+        title: Text(
           'Hesabı sil',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
-        content: const Text(
+        content: Text(
           'Hesabınız həmişəlik silinəcək. Bu əməliyyat geri qaytarıla bilməz.',
           style: TextStyle(
             fontSize: 14,
             height: 1.4,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         actions: [
@@ -211,7 +214,7 @@ class _TarzProfileScreenState extends State<TarzProfileScreen> {
     final result = await showModalBottomSheet<({String name, String phone})>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.tarzColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -278,13 +281,20 @@ class _TarzProfileScreenState extends State<TarzProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      'Profil',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                        color: TarzColors.ink,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Profil',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: context.tarzColors.ink,
+                            ),
+                          ),
+                        ),
+                        const TarzThemeModeSwitch(),
+                      ],
                     ),
                     const SizedBox(height: 20),
                     if (_loading && _user == null)
@@ -354,6 +364,17 @@ class _TarzProfileScreenState extends State<TarzProfileScreen> {
                           title: 'Kömək',
                           onTap: _openWhatsAppSupport,
                         ),
+                        _ProfileMenuItem(
+                          icon: Icons.description_outlined,
+                          title: 'İstifadə şərtləri',
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (context) => const TermsScreen(),
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
                     if (_user != null) ...[
@@ -389,9 +410,10 @@ class _LoggedInHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7),
+        color: c.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -400,11 +422,11 @@ class _LoggedInHeader extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 36,
-              backgroundColor: TarzColors.ink,
+              backgroundColor: c.primaryButtonBg,
               child: Text(
                 user.initials,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: c.primaryButtonFg,
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
                 ),
@@ -413,10 +435,10 @@ class _LoggedInHeader extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               user.name,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 6),
@@ -424,7 +446,7 @@ class _LoggedInHeader extends StatelessWidget {
               user.email,
               style: TextStyle(
                 fontSize: 14,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
             if (user.phone != null && user.phone!.isNotEmpty) ...[
@@ -433,7 +455,7 @@ class _LoggedInHeader extends StatelessWidget {
                 user.phone!,
                 style: TextStyle(
                   fontSize: 13,
-                  color: TarzColors.inkMuted.withValues(alpha: 0.85),
+                  color: c.inkMuted.withValues(alpha: 0.85),
                 ),
               ),
             ],
@@ -444,8 +466,8 @@ class _LoggedInHeader extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: onEdit,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: TarzColors.ink,
-                  side: const BorderSide(color: TarzColors.ink),
+                  foregroundColor: c.ink,
+                  side: BorderSide(color: c.ink),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -477,7 +499,7 @@ class _LoggedInHeader extends StatelessWidget {
               child: TextButton(
                 onPressed: onDeleteAccount,
                 style: TextButton.styleFrom(
-                  foregroundColor: TarzColors.inkMuted,
+                  foregroundColor: c.inkMuted,
                 ),
                 child: const Text(
                   'Hesabı sil',
@@ -503,9 +525,10 @@ class _GuestHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7),
+        color: c.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -514,20 +537,20 @@ class _GuestHeader extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 36,
-              backgroundColor: TarzColors.ink.withValues(alpha: 0.08),
+              backgroundColor: c.ink.withValues(alpha: 0.08),
               child: Icon(
                 Icons.person_outline_rounded,
                 size: 40,
-                color: TarzColors.ink.withValues(alpha: 0.5),
+                color: c.ink.withValues(alpha: 0.5),
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'Şəxsi kabinetə daxil olun',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 6),
@@ -536,7 +559,7 @@ class _GuestHeader extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(height: 18),
@@ -546,8 +569,8 @@ class _GuestHeader extends StatelessWidget {
               child: FilledButton(
                 onPressed: onLogin,
                 style: FilledButton.styleFrom(
-                  backgroundColor: TarzColors.ink,
-                  foregroundColor: Colors.white,
+                  backgroundColor: c.primaryButtonBg,
+                  foregroundColor: c.primaryButtonFg,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -565,8 +588,8 @@ class _GuestHeader extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: onRegister,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: TarzColors.ink,
-                  side: const BorderSide(color: TarzColors.ink),
+                  foregroundColor: c.ink,
+                  side: BorderSide(color: c.ink),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -591,16 +614,17 @@ class _MenuSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: c.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: c.divider),
       ),
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: Color(0xFFEEEEEE)),
+            if (i > 0) Divider(height: 1, color: c.divider),
             items[i],
           ],
         ],
@@ -622,26 +646,27 @@ class _ProfileMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: TarzColors.ink.withValues(alpha: 0.7)),
+            Icon(icon, size: 22, color: c.ink.withValues(alpha: 0.7)),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
-                  color: TarzColors.ink,
+                  color: c.ink,
                 ),
               ),
             ),
             Icon(
               Icons.chevron_right_rounded,
-              color: TarzColors.inkMuted.withValues(alpha: 0.45),
+              color: c.inkMuted.withValues(alpha: 0.45),
             ),
           ],
         ),
@@ -705,12 +730,12 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Profili redaktə et',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: context.tarzColors.ink,
               ),
             ),
             const SizedBox(height: 16),
@@ -737,8 +762,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             FilledButton(
               onPressed: _save,
               style: FilledButton.styleFrom(
-                backgroundColor: TarzColors.ink,
-                foregroundColor: Colors.white,
+                backgroundColor: context.tarzColors.primaryButtonBg,
+                foregroundColor: context.tarzColors.primaryButtonFg,
                 minimumSize: const Size.fromHeight(46),
               ),
               child: const Text('Saxla'),

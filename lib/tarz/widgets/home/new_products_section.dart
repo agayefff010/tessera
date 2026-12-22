@@ -79,14 +79,15 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Row(
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         const Spacer(),
@@ -96,7 +97,7 @@ class _SectionHeader extends StatelessWidget {
             icon: Icon(
               Icons.arrow_forward_ios_rounded,
               size: 16,
-              color: TarzColors.ink.withValues(alpha: 0.5),
+              color: c.ink.withValues(alpha: 0.5),
             ),
             visualDensity: VisualDensity.compact,
           ),

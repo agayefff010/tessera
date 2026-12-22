@@ -12,6 +12,8 @@ class TarzChildrenCatalogueBlock {
     required this.imageOnLeft,
     this.categoryId,
     this.fullWidthBanner = false,
+    this.imageAlignment = Alignment.center,
+    this.imageAspectRatio,
   });
 
   final String title;
@@ -23,4 +25,7 @@ class TarzChildrenCatalogueBlock {
 
   /// Figma-dan ixrac olunmuş tam enlikli banner (mətn şəkildə daxildir).
   final bool fullWidthBanner;
+
+  final Alignment imageAlignment;
+  final double? imageAspectRatio;
 }

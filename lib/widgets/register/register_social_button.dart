@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Ağ fon, tünd incə çərçivə, pill formalı sosial giriş düyməsi.
+import '../../tarz/theme/tarz_colors.dart';
+
+/// Ağ (qaranlıqda surface) fon, tünd incə çərçivə, pill formalı sosial giriş düyməsi.
 class RegisterSocialButton extends StatelessWidget {
   const RegisterSocialButton({
     super.key,
@@ -13,20 +15,20 @@ class RegisterSocialButton extends StatelessWidget {
   final Widget leading;
   final VoidCallback? onPressed;
 
-  static const Color _border = Color(0xFF2D2D2D);
-  static const Color _ink = Color(0xFF121212);
-
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] RegisterSocialButton($label)');
+    final c = context.tarzColors;
     return SizedBox(
       width: double.infinity,
       height: 56,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: _ink,
-          side: BorderSide(color: _border.withValues(alpha: 0.35)),
+          backgroundColor: c.surface,
+          foregroundColor: c.ink,
+          side: BorderSide(
+            color: c.isDark ? c.border : const Color(0xFF2D2D2D).withValues(alpha: 0.35),
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
@@ -41,10 +43,10 @@ class RegisterSocialButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: _ink,
+                  color: c.ink,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

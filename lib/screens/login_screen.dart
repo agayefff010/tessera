@@ -5,6 +5,7 @@ import '../routes/app_routes.dart';
 import '../models/auth_user.dart';
 import '../services/api_exception.dart';
 import '../services/auth_service.dart';
+import '../tarz/theme/tarz_colors.dart';
 import '../tarz/widgets/hide_when_keyboard_open.dart';
 import '../tarz/widgets/tarz_bottom_navigation.dart';
 import '../tarz/widgets/tarz_flash_message.dart';
@@ -12,6 +13,7 @@ import '../tarz/cart/tarz_cart_controller.dart';
 import '../tarz/orders/tarz_orders_controller.dart';
 import '../tarz/wishlist/tarz_wishlist_controller.dart';
 import '../widgets/register/register_social_icons.dart';
+import 'terms_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -21,7 +23,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const Color _ink = Color(0xFF2D2D2D);
   static const double _hMargin = 20;
 
   final _scrollController = ScrollController();
@@ -158,9 +159,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    
+    final c = context.tarzColors;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: c.pageBg,
       // false: navbar klaviatura ilə yuxarı qalxmır.
       resizeToAvoidBottomInset: false,
       body: SafeArea(
@@ -176,14 +177,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
+                    Text(
                       'Daxil olun\nvə ya hesab yaradın',
                       textAlign: TextAlign.left,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w500,
                         height: 1.25,
-                        color: _ink,
+                        color: c.inkSecondary,
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -208,18 +209,18 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: FilledButton(
                             onPressed: isLoading ? null : _submitLogin,
                             style: FilledButton.styleFrom(
-                              backgroundColor: _ink,
-                              foregroundColor: Colors.white,
+                              backgroundColor: c.primaryButtonBg,
+                              foregroundColor: c.primaryButtonFg,
                               elevation: 0,
                               shape: const StadiumBorder(),
                             ),
                             child: isLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 20,
                                     height: 20,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: c.primaryButtonFg,
                                     ),
                                   )
                                 : const Text(
@@ -259,12 +260,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       label: 'Apple ilə daxil ol',
                       leading: RegisterSocialIcons.apple(),
                       onPressed: () => _toast('Apple ilə daxil ol'),
-                    ),
-                    const SizedBox(height: 9),
-                    _LoginSocialButton(
-                      label: 'Facebook ilə daxil ol',
-                      leading: RegisterSocialIcons.facebook(),
-                      onPressed: () => _toast('Facebook ilə daxil ol'),
                     ),
                     const KeyboardBottomSpacer(extra: 24),
                   ],
@@ -316,6 +311,18 @@ class _LoginBottomChrome extends StatelessWidget {
                 text: 'Bildiriş tənzimləmələri',
                 onTap: () => onToast('Bildiriş tənzimləmələri'),
               ),
+              const SizedBox(height: 6),
+              _BottomLink(
+                text: 'İstifadə şərtləri',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const TermsScreen(),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ),
@@ -345,20 +352,18 @@ class _CredentialsBox extends StatelessWidget {
   final GlobalKey passwordFieldKey;
   final VoidCallback onSubmit;
 
-  static const Color _ink = Color(0xFF2D2D2D);
-  static const Color _border = Color(0xFF909090);
-  static const Color _placeholder = Color(0xFF9E9E9E);
-
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] LoginScreen._CredentialsBox');
-    const fieldStyle = TextStyle(fontSize: 14, color: _ink);
-    const hintStyle = TextStyle(fontSize: 13, color: _placeholder);
+    final c = context.tarzColors;
+    final borderColor = c.isDark ? c.border : const Color(0xFF909090);
+    final fieldStyle = TextStyle(fontSize: 14, color: c.inkSecondary);
+    final hintStyle = TextStyle(fontSize: 13, color: c.inkMuted);
 
     return Container(
       height: 84,
       decoration: BoxDecoration(
-        border: Border.all(color: _border, width: 1),
+        border: Border.all(color: borderColor, width: 1),
       ),
       child: Column(
         children: [
@@ -372,19 +377,19 @@ class _CredentialsBox extends StatelessWidget {
               enableSuggestions: false,
               style: fieldStyle,
               onSubmitted: (_) => passwordFocus.requestFocus(),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Email və ya telefon',
                 hintStyle: hintStyle,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 contentPadding:
-                    EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 isDense: true,
               ),
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: _border),
+          Divider(height: 1, thickness: 1, color: borderColor),
           Expanded(
             child: KeyedSubtree(
               key: passwordFieldKey,
@@ -395,14 +400,14 @@ class _CredentialsBox extends StatelessWidget {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => onSubmit(),
                 style: fieldStyle,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Şifrə',
                   hintStyle: hintStyle,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   contentPadding:
-                      EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   isDense: true,
                 ),
               ),
@@ -422,15 +427,16 @@ class _BottomLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = context.tarzColors.inkMuted;
     return GestureDetector(
       onTap: onTap,
       child: Text(
         text,
         style: TextStyle(
           fontSize: 12,
-          color: Colors.grey.shade600,
+          color: color,
           decoration: TextDecoration.underline,
-          decorationColor: Colors.grey.shade600,
+          decorationColor: color,
         ),
       ),
     );
@@ -463,20 +469,21 @@ class _LoginRegisterLinkState extends State<_LoginRegisterLink> {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] LoginScreen._LoginRegisterLink');
+    final c = context.tarzColors;
     return Center(
       child: RichText(
         textAlign: TextAlign.center,
         text: TextSpan(
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: Color(0xFF5C5C5C),
+            color: c.inkMuted,
           ),
           children: [
             const TextSpan(text: 'Hesabınız yoxdur? '),
             TextSpan(
               text: 'Qeydiyyatdan keçin',
-              style: const TextStyle(
-                color: Color(0xFF2D2D2D),
+              style: TextStyle(
+                color: c.ink,
                 decoration: TextDecoration.underline,
                 fontWeight: FontWeight.w500,
               ),
@@ -500,19 +507,21 @@ class _LoginSocialButton extends StatelessWidget {
   final Widget leading;
   final VoidCallback? onPressed;
 
-  static const Color _border = Color(0xFF2D2D2D);
-
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return SizedBox(
       width: double.infinity,
       height: 40,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: _border,
-          side: BorderSide(color: _border.withValues(alpha: 0.85), width: 1),
+          backgroundColor: c.surface,
+          foregroundColor: c.inkSecondary,
+          side: BorderSide(
+            color: (c.isDark ? c.border : c.inkSecondary).withValues(alpha: 0.85),
+            width: 1,
+          ),
           shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
         ),
@@ -525,10 +534,10 @@ class _LoginSocialButton extends StatelessWidget {
               child: Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: _border,
+                  color: c.inkSecondary,
                 ),
               ),
             ),

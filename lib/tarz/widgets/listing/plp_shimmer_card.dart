@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/tarz_colors.dart';
+
 /// PLP yüklənmə placeholder — shimmer effekti.
 class PlpShimmerCard extends StatefulWidget {
   const PlpShimmerCard({super.key});
@@ -29,6 +31,12 @@ class _PlpShimmerCardState extends State<PlpShimmerCard>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
+    final base = c.isDark ? const Color(0xFF232328) : const Color(0xFFE8E8E8);
+    final highlight =
+        c.isDark ? const Color(0xFF2E2E35) : const Color(0xFFF5F5F5);
+    final block = c.isDark ? const Color(0xFF2A2A30) : const Color(0xFFD8D8D8);
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -37,11 +45,7 @@ class _PlpShimmerCardState extends State<PlpShimmerCard>
             return LinearGradient(
               begin: Alignment(-1 - _controller.value * 2, 0),
               end: Alignment(1 - _controller.value * 2, 0),
-              colors: const [
-                Color(0xFFE8E8E8),
-                Color(0xFFF5F5F5),
-                Color(0xFFE8E8E8),
-              ],
+              colors: [base, highlight, base],
               stops: const [0.2, 0.5, 0.8],
             ).createShader(bounds);
           },
@@ -51,7 +55,7 @@ class _PlpShimmerCardState extends State<PlpShimmerCard>
       },
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFE8E8E8),
+          color: base,
           borderRadius: BorderRadius.circular(15),
         ),
         child: Column(
@@ -61,7 +65,7 @@ class _PlpShimmerCardState extends State<PlpShimmerCard>
               aspectRatio: 4 / 5,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE0E0E0),
+                  color: block,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(15),
                   ),
@@ -77,7 +81,7 @@ class _PlpShimmerCardState extends State<PlpShimmerCard>
                     height: 14,
                     width: 80,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD8D8D8),
+                      color: block,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -86,7 +90,7 @@ class _PlpShimmerCardState extends State<PlpShimmerCard>
                     height: 12,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD8D8D8),
+                      color: block,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -95,7 +99,7 @@ class _PlpShimmerCardState extends State<PlpShimmerCard>
                     height: 12,
                     width: 100,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD8D8D8),
+                      color: block,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

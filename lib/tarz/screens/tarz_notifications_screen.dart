@@ -8,24 +8,25 @@ class TarzNotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: c.pageBg,
       appBar: AppBar(
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: TarzColors.ink,
+        backgroundColor: c.pageBg,
+        foregroundColor: c.ink,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
           onPressed: () => Navigator.of(context).maybePop(),
           tooltip: 'Geri',
         ),
-        title: const Text(
+        title: Text(
           'Bildirişlər',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         centerTitle: true,
@@ -40,6 +41,7 @@ class _NotificationsEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -49,16 +51,16 @@ class _NotificationsEmptyState extends StatelessWidget {
             Icon(
               Icons.notifications_none_rounded,
               size: 56,
-              color: TarzColors.inkMuted.withValues(alpha: 0.35),
+              color: c.inkMuted.withValues(alpha: 0.35),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Hələ bildiriş yoxdur',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 8),
@@ -68,7 +70,7 @@ class _NotificationsEmptyState extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 height: 1.45,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
           ],

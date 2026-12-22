@@ -9,6 +9,7 @@ import '../models/plp_category_option.dart';
 import '../../services/api_exception.dart';
 import '../models/product_filter_state.dart';
 import '../models/tarz_product_preview.dart';
+import '../theme/tarz_colors.dart';
 import '../widgets/catalogue/gender_selector.dart';
 import '../widgets/listing/plp_category_bottom_sheet.dart';
 import '../widgets/listing/plp_empty_state.dart';
@@ -496,7 +497,7 @@ class _TarzCategoryListingScreenState extends State<TarzCategoryListingScreen> {
   void _showQuickActions(TarzProductPreview product) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.tarzColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -559,7 +560,7 @@ class _TarzCategoryListingScreenState extends State<TarzCategoryListingScreen> {
     final showEmpty = !_loading && products.isEmpty;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: context.tarzColors.pageBg,
       body: SafeArea(
         child: showEmpty
             ? Column(
@@ -698,13 +699,14 @@ class _StickyFilterBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
+    final c = context.tarzColors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: c.pageBg,
         boxShadow: overlapsContent
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
+                  color: Colors.black.withValues(alpha: c.isDark ? 0.3 : 0.06),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),

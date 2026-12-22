@@ -93,6 +93,8 @@ class CategoryRepository {
         imageAsset: visual.imageAsset,
         imageOnLeft: visual.imageOnLeft,
         fullWidthBanner: false,
+        imageAlignment: visual.imageAlignment,
+        imageAspectRatio: visual.imageAspectRatio,
       );
 
       switch (kind) {
@@ -133,6 +135,8 @@ class CategoryRepository {
     Color backgroundColor,
     String imageAsset,
     bool imageOnLeft,
+    Alignment imageAlignment,
+    double? imageAspectRatio,
   }) _kidsBlockVisual(_KidsBlockKind kind) {
     switch (kind) {
       case _KidsBlockKind.oglan:
@@ -140,18 +144,24 @@ class CategoryRepository {
           backgroundColor: const Color(0xFFE8F5E9),
           imageAsset: TarzCatalogueAssets.childrenOglanlar,
           imageOnLeft: true,
+          imageAlignment: Alignment.topCenter,
+          imageAspectRatio: 216 / 261,
         );
       case _KidsBlockKind.qiz:
         return (
           backgroundColor: const Color(0xFFE3F2FD),
           imageAsset: TarzCatalogueAssets.childrenQizlar,
           imageOnLeft: false,
+          imageAlignment: Alignment.topCenter,
+          imageAspectRatio: 213 / 261,
         );
       case _KidsBlockKind.korpe:
         return (
           backgroundColor: const Color(0xFFFFF3E0),
           imageAsset: TarzCatalogueAssets.childrenKorpeler,
           imageOnLeft: true,
+          imageAlignment: Alignment.center,
+          imageAspectRatio: null,
         );
     }
   }

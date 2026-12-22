@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/tarz_colors.dart';
+
 /// Qadın / Kişi / Uşaq — cinsə görə rəngli seqment nəzarəti.
 class GenderSelector extends StatelessWidget {
   const GenderSelector({
@@ -13,7 +15,6 @@ class GenderSelector extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
-  static const Color _track = Color(0xFFF3F3F3);
   static const Duration _duration = Duration(milliseconds: 250);
 
   static const Color womenColor = Color(0xFFFF315F);
@@ -50,7 +51,7 @@ class GenderSelector extends StatelessWidget {
 
           return DecoratedBox(
             decoration: BoxDecoration(
-              color: _track,
+              color: context.tarzColors.fieldBg,
               borderRadius: BorderRadius.circular(24),
             ),
             child: SizedBox(
@@ -89,7 +90,7 @@ class GenderSelector extends StatelessWidget {
                                   fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
                                   color: sel
                                       ? Colors.white
-                                      : const Color(0xFF555555),
+                                      : context.tarzColors.inkMuted,
                                 ),
                                 child: Text(labels[i]),
                               ),

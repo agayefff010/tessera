@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCfhYbIyDaMmpr0HP36sV-mCJzn7SdkDa8',
-    appId: '1:713752539408:android:aecb64e554a024fabdb595',
+    appId: '1:713752539408:android:2412ca25ddfc7194bdb595',
     messagingSenderId: '713752539408',
     projectId: 'tesseralog-d6501',
     storageBucket: 'tesseralog-d6501.firebasestorage.app',

@@ -16,8 +16,6 @@ class TarzCartSummarySection extends StatelessWidget {
   final bool giftWrapSelected;
   final ValueChanged<bool>? onGiftWrapChanged;
 
-  static const Color _discountGreen = Color(0xFF2E7D32);
-
   static String _formatPrice(double value) =>
       '${value.toStringAsFixed(2)} ₼';
 
@@ -29,6 +27,9 @@ class TarzCartSummarySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] TarzCartSummarySection');
+    final c = context.tarzColors;
+    final discountGreen =
+        c.isDark ? const Color(0xFF66BB6A) : const Color(0xFF2E7D32);
     final subtotal = summary.subtotalManat;
     final discount = summary.discountManat;
     final finalTotal = summary.totalManat;
@@ -38,23 +39,26 @@ class TarzCartSummarySection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+          Divider(height: 1, thickness: 1, color: c.divider),
           const SizedBox(height: 16),
           // 1. "Sifariş məbləği"
           _row(
+            c,
             'Sifariş məbləği',
             _formatPrice(subtotal),
           ),
           const SizedBox(height: 12),
           // 2. "Endirim"
           _row(
+            c,
             'Endirim',
             _formatDiscount(discount),
-            valueColor: _discountGreen,
+            valueColor: discountGreen,
           ),
           if (summary.shippingManat > 0) ...[
             const SizedBox(height: 12),
             _row(
+              c,
               'Çatdırılma',
               _formatPrice(summary.shippingManat),
             ),
@@ -75,29 +79,30 @@ class TarzCartSummarySection extends StatelessWidget {
                         value: giftWrapSelected,
                         onChanged: (v) =>
                             onGiftWrapChanged?.call(v ?? false),
-                        activeColor: TarzColors.ink,
-                        side: const BorderSide(color: Color(0xFFBDBDBD)),
+                        activeColor: c.primaryButtonBg,
+                        checkColor: c.primaryButtonFg,
+                        side: BorderSide(color: c.border),
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Hədiyyəlik paketləmə',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
-                          color: TarzColors.ink,
+                          color: c.ink,
                         ),
                       ),
                     ),
                     Text(
                       _formatPrice(summary.giftWrapManat),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: TarzColors.ink,
+                        color: c.ink,
                       ),
                     ),
                   ],
@@ -106,26 +111,26 @@ class TarzCartSummarySection extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+          Divider(height: 1, thickness: 1, color: c.divider),
           const SizedBox(height: 16),
           // 3. "Ümumi məbləğ"
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Ümumi məbləğ',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: TarzColors.ink,
+                  color: c.ink,
                 ),
               ),
               Text(
                 _formatPrice(finalTotal),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: TarzColors.ink,
+                  color: c.ink,
                 ),
               ),
             ],
@@ -135,16 +140,21 @@ class TarzCartSummarySection extends StatelessWidget {
     );
   }
 
-  Widget _row(String label, String value, {Color? valueColor}) {
+  Widget _row(
+    TarzThemeColors c,
+    String label,
+    String value, {
+    Color? valueColor,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w400,
-            color: TarzColors.ink,
+            color: c.ink,
           ),
         ),
         Text(
@@ -152,7 +162,7 @@ class TarzCartSummarySection extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: valueColor ?? TarzColors.ink,
+            color: valueColor ?? c.ink,
           ),
         ),
       ],

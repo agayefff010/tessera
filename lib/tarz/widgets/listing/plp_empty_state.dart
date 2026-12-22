@@ -13,6 +13,7 @@ class PlpEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -22,23 +23,23 @@ class PlpEmptyState extends StatelessWidget {
             Container(
               width: 100,
               height: 100,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF5F5F5),
+              decoration: BoxDecoration(
+                color: c.fieldBg,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.inventory_2_outlined,
                 size: 48,
-                color: TarzColors.inkMuted.withValues(alpha: 0.4),
+                color: c.inkMuted.withValues(alpha: 0.4),
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Məhsul tapılmadı',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 8),
@@ -47,16 +48,17 @@ class PlpEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(height: 24),
             OutlinedButton(
               onPressed: onResetFilters,
               style: OutlinedButton.styleFrom(
-                foregroundColor: TarzColors.ink,
-                side: const BorderSide(color: TarzColors.ink),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                foregroundColor: c.ink,
+                side: BorderSide(color: c.ink),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),

@@ -72,12 +72,13 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     final labels = TarzMockCatalog.categories;
     final screenW = MediaQuery.sizeOf(context).width;
 
     return Drawer(
       width: screenW,
-      backgroundColor: TarzColors.surface,
+      backgroundColor: c.surface,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,9 +116,7 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
                                       fontWeight: selected
                                           ? FontWeight.w700
                                           : FontWeight.w400,
-                                      color: selected
-                                          ? TarzColors.ink
-                                          : TarzColors.inkMuted,
+                                      color: selected ? c.ink : c.inkMuted,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -126,7 +125,7 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
                                     height: selected ? 2.5 : 0,
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? TarzColors.ink
+                                          ? c.ink
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(2),
                                     ),
@@ -143,8 +142,7 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
                     onPressed: () => _close(context),
                     icon: const Icon(Icons.close_rounded),
                     tooltip: 'Bağla',
-                    style:
-                        IconButton.styleFrom(foregroundColor: TarzColors.ink),
+                    style: IconButton.styleFrom(foregroundColor: c.ink),
                   ),
                 ],
               ),
@@ -158,9 +156,9 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
                       padding:
                           const EdgeInsets.symmetric(horizontal: TarzSpacing.md),
                       itemCount: _categories.length,
-                      separatorBuilder: (_, __) => const Divider(
+                      separatorBuilder: (_, __) => Divider(
                         height: 1,
-                        color: Color(0xFFF0F0F0),
+                        color: c.divider,
                       ),
                       itemBuilder: (context, index) {
                         final option = _categories[index];
@@ -169,15 +167,15 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
                               const EdgeInsets.symmetric(vertical: 4),
                           title: Text(
                             option.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,
-                              color: TarzColors.ink,
+                              color: c.ink,
                             ),
                           ),
                           trailing: Icon(
                             Icons.chevron_right_rounded,
-                            color: TarzColors.inkMuted.withValues(alpha: 0.45),
+                            color: c.inkMuted.withValues(alpha: 0.45),
                           ),
                           onTap: () {
                             widget.onCategoryTap?.call(option);
@@ -187,7 +185,7 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
                       },
                     ),
             ),
-            const Divider(height: 1, thickness: 1, color: Color(0xFFE8E8E6)),
+            Divider(height: 1, thickness: 1, color: c.border),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 TarzSpacing.md,
@@ -198,13 +196,13 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Şəxsi kabinetə',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: TarzColors.ink,
+                      color: c.ink,
                     ),
                   ),
                   const SizedBox(height: TarzSpacing.lg),
@@ -213,8 +211,8 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
                     child: FilledButton(
                       onPressed: () => _goLogin(context),
                       style: FilledButton.styleFrom(
-                        backgroundColor: TarzColors.ink,
-                        foregroundColor: Colors.white,
+                        backgroundColor: c.primaryButtonBg,
+                        foregroundColor: c.primaryButtonFg,
                         elevation: 0,
                         shape: const StadiumBorder(),
                         textStyle: const TextStyle(
@@ -231,8 +229,8 @@ class _TarzHomeDrawerState extends State<TarzHomeDrawer> {
                     child: OutlinedButton(
                       onPressed: () => _goRegister(context),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: TarzColors.ink,
-                        side: const BorderSide(color: TarzColors.ink, width: 1.2),
+                        foregroundColor: c.ink,
+                        side: BorderSide(color: c.ink, width: 1.2),
                         shape: const StadiumBorder(),
                         textStyle: const TextStyle(
                           fontSize: 15,

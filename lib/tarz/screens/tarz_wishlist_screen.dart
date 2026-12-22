@@ -97,18 +97,19 @@ class _WishlistHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Seçilmişlər',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 4),
@@ -116,7 +117,7 @@ class _WishlistHeader extends StatelessWidget {
               '$count məhsul',
               style: TextStyle(
                 fontSize: 13,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
           ],
@@ -173,6 +174,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.tarzColors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -182,15 +184,15 @@ class _EmptyState extends StatelessWidget {
             Icon(
               Icons.favorite_border_rounded,
               size: 64,
-              color: TarzColors.inkMuted.withValues(alpha: 0.35),
+              color: c.inkMuted.withValues(alpha: 0.35),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Seçilmişləriniz boşdur',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: TarzColors.ink,
+                color: c.ink,
               ),
             ),
             const SizedBox(height: 8),
@@ -199,15 +201,15 @@ class _EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
-                color: TarzColors.inkMuted.withValues(alpha: 0.9),
+                color: c.inkMuted.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: onShop,
               style: FilledButton.styleFrom(
-                backgroundColor: TarzColors.ink,
-                foregroundColor: Colors.white,
+                backgroundColor: c.primaryButtonBg,
+                foregroundColor: c.primaryButtonFg,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),

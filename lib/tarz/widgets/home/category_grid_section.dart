@@ -32,11 +32,11 @@ class CategoryGridSection extends StatelessWidget {
   final ValueChanged<HomeCategoryItem>? onCategoryTap;
 
   static const double _divider = 12;
-  static const Color _dividerColor = Color(0xFF121212);
 
   @override
   Widget build(BuildContext context) {
     debugPrint('[rebuild] CategoryGridSection');
+    final c = context.tarzColors;
     final items = categories.take(4).toList();
 
     return Padding(
@@ -44,22 +44,22 @@ class CategoryGridSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Kateqoriyalar',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: TarzColors.ink,
+              color: c.ink,
             ),
           ),
           const SizedBox(height: 14),
           LayoutBuilder(
-            builder: (context, c) {
-              final cellW = (c.maxWidth - _divider) / 2;
+            builder: (context, constraints) {
+              final cellW = (constraints.maxWidth - _divider) / 2;
               final cellH = cellW * 0.72;
 
               return ColoredBox(
-                color: _dividerColor,
+                color: c.isDark ? c.pageBg : const Color(0xFF121212),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -81,7 +81,7 @@ class CategoryGridSection extends StatelessWidget {
                                           items[row * 2 + col],
                                         ),
                                       )
-                                    : const ColoredBox(color: Colors.white),
+                                    : ColoredBox(color: c.surface),
                               ),
                             ],
                           ],
@@ -142,7 +142,7 @@ class _CategoryImage extends StatelessWidget {
             alignment: Alignment.center,
             cacheWidth: cacheW,
             cacheHeight: cacheH,
-            errorBuilder: (_, __, ___) => _placeholder(),
+            errorBuilder: (_, __, ___) => _placeholder(context),
           );
         }
 
@@ -154,18 +154,18 @@ class _CategoryImage extends StatelessWidget {
             alignment: Alignment.center,
             cacheWidth: cacheW,
             cacheHeight: cacheH,
-            errorBuilder: (_, __, ___) => _placeholder(),
+            errorBuilder: (_, __, ___) => _placeholder(context),
           );
         }
 
-        return _placeholder();
+        return _placeholder(context);
       },
     );
   }
 
-  Widget _placeholder() {
+  Widget _placeholder(BuildContext context) {
     return ColoredBox(
-      color: const Color(0xFFF3F3F3),
+      color: context.tarzColors.surfaceSubtle,
       child: Center(
         child: Icon(
           Icons.image_not_supported_outlined,
@@ -185,7 +185,7 @@ class _CategorySplitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: context.tarzColors.surface,
       child: InkWell(
         onTap: onTap,
         child: Row(

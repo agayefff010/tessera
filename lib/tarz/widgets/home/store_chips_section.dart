@@ -40,8 +40,8 @@ class StoreChipsSection extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(
+              Padding(
+                padding: const EdgeInsets.symmetric(
                   horizontal: TarzHomeLayout.horizontalPadding,
                 ),
                 child: Text(
@@ -50,7 +50,7 @@ class StoreChipsSection extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: TarzColors.ink,
+                    color: context.tarzColors.ink,
                   ),
                 ),
               ),
@@ -191,10 +191,12 @@ class _StoreCard extends StatelessWidget {
           width: width,
           height: height,
           decoration: BoxDecoration(
-            color: TarzHomeLayout.storeCardBackground,
+            color: context.tarzColors.surface,
             borderRadius: borderRadius,
             border: Border.all(
-              color: TarzHomeLayout.storeCardBorderColor,
+              color: context.tarzColors.isDark
+                  ? context.tarzColors.border
+                  : TarzHomeLayout.storeCardBorderColor,
               width: borderWidth,
             ),
           ),
@@ -208,7 +210,7 @@ class _StoreCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: TarzHomeLayout.storeCardLabelColor,
+                  color: context.tarzColors.ink,
                   fontSize: labelFontSize,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.4,
